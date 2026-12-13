@@ -1,0 +1,280 @@
+row_id,period,rule,html_url,title,rule_sentences,commit_messages,changed_files,rule_ok,hand_label,note
+c161,P2,commit_format,https://github.com/nextcloud/desktop/pull/9550,[WIP] Recover access to synchronization folder after app sandboxing,"- **Commits**: Follow Conventional Commits format. Use `feat: ...`, `fix: ...`, or `refactor: ...` as appropriate in the commit message prefix.",Initial plan,,,,
+c003,P1,required_tests,https://github.com/shader-slang/slang/pull/8253,Fix crash when accessing static const interface fields via generic type parameters,Your PR should include a regression test for the bug you are fixing.,Fix.,"source/slang/slang-linkable.cpp
+source/slang/slang-lower-to-ir.cpp
+source/slang/slang-target-program.cpp
+tools/slang-unit-test/unit-test-gh8184.cpp",,,
+c043,P2,required_tests,https://github.com/514-labs/moosestack/pull/4057,Bind standalone prompt MCP server to loopback,4. Write tests for new functionality ||| - Write unit tests for all public functions,Bind standalone prompt MCP to loopback,"apps/framework-cli/src/cli.rs
+apps/framework-cli/src/mcp/standalone.rs",,,
+c121,P1,changelog,https://github.com/microsoft/AzureTRE/pull/4605,Add authentication documentation for Guacamole workspace service,"- Update CHANGELOG.md for all significant changes ||| When creating a pull request, you must update the CHANGELOG.md file with your changes. Add your changes under one of these sections in the unreleased section at the top:","Initial plan
+Add comprehensive authentication documentation for Guacamole workspace service
+Consolidate authentication documentation into main docs and remove readme
+Update Guacamole documentation to focus on how it works, remove version info, and add service intro
+Fix trailing spaces in Guacamole documentation
+Update docs and version
+Fix MD007 unordered list indentation in Guacamole documentation","docs/tre-templates/workspace-services/guacamole.md
+templates/workspace_services/guacamole/guacamole-server/docker/version.txt
+templates/workspace_services/guacamole/guacamole-server/guacamole-auth-azure/readme.md",,,
+c092,P1,required_tests,https://github.com/dotnet/dotnet/pull/649,Enable file header rule for VMR tool projects,- Large changes should always include test changes.,"Initial plan for issue
+Add .editorconfig files for file headers in VMR tools
+Replace three-line license headers with two-line format in VMR tool projects
+Replace three-line license headers with two-line format in all C# files outside src
+Replace root .editorconfig with Arcade's version
+Update .editorconfig
+Update Utility.cs
+Delete empty src/.editorconfig file
+Add src/.editorconfig with root = true to prevent inheritance
+Add license header to the formatted test file",".editorconfig
+eng/tools/BinaryToolKit/BinaryTool.cs
+eng/tools/BinaryToolKit/Program.cs
+eng/tools/BuildComparer/AssetMapping.cs
+eng/tools/BuildComparer/AssetType.cs
+eng/tools/BuildComparer/BaselineEntry.cs
+eng/tools/BuildComparer/ComparisonReport.cs
+eng/tools/BuildComparer/Issue.cs
+eng/tools/BuildComparer/IssueType.cs
+eng/tools/BuildComparer/Program.cs
+eng/tools/CreateBaselineUpdatePR/PRCreator.cs
+eng/tools/CreateBaselineUpdatePR/Program.cs
+eng/tools/tasks/Microsoft.DotNet.SourceBuild.Tasks.LeakDetection/CatalogFileEntry.cs
+eng/tools/tasks/Microsoft.DotNet.SourceBuild.Tasks.LeakDetection/CatalogPackageEntry.cs
+eng/tools/tasks/Microsoft.DotNet.SourceBuild.Tasks.LeakDetection/CheckForPoison.cs
+eng/tools/tasks/Microsoft.DotNet.SourceBuild.Tasks.LeakDetection/DummyAttributeTypeProvider.cs
+eng/tools/tasks/Microsoft.DotNet.SourceBuild.Tasks.LeakDetection/MarkAndCatalogPackages.cs
+eng/tools/tasks/Microsoft.DotNet.SourceBuild.Tasks.LeakDetection/PoisonMatch.cs
+eng/tools/tasks/Microsoft.DotNet.SourceBuild.Tasks.LeakDetection/PoisonType.cs
+eng/tools/tasks/Microsoft.DotNet.SourceBuild.Tasks.LeakDetection/PoisonedFileEntry.cs
+eng/tools/tasks/Microsoft.DotNet.SourceBuild.Tasks.LeakDetection/Utility.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.MSBuildSdkResolver/UnifiedBuildSdkResolver.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/AddSourceToNuGetConfig.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/BuildTask.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/CreateSdkSymbolsLayout.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/EnumerableExtensions.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/FileUtilities.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/GetKnownArtifactsFromAssetManifests.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/JoinVerticals.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/Log.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/ManifestAssets/BuildAssetsManifest.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/ManifestAssets/JoinVerticalsAssetSelector.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/ManifestAssets/JoinVerticalsManifestExportHelper.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/Models/VersionDetailsXml.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/PdbUtilities.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/ReadNuGetPackageInfos.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/ReadRepoInfoFromSourceManifest.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/RemoveInternetSourcesFromNuGetConfig.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/SigningValidation.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/UpdateJson.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/UpdateNuGetConfigPackageSourcesMappings.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/UsageReport/AnnotatedUsage.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/UsageReport/Usage.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/UsageReport/UsageData.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/UsageReport/ValidateUsageAgainstBaseline.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/UsageReport/WritePackageUsageData.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/UsageReport/WriteUsageBurndownData.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/UsageReport/WriteUsageReports.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/UsageReport/XmlParsingHelpers.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/WritePackageVersionsProps.cs
+eng/tools/tasks/Microsoft.DotNet.UnifiedBuild.Tasks/WriteSbrpUsageReport.cs
+src/.editorconfig
+test/Microsoft.DotNet.Installer.Tests/Config.cs
+test/Microsoft.DotNet.Installer.Tests/DockerHelper.cs
+test/Microsoft.DotNet.Installer.Tests/LinuxInstallerTests.cs
+test/Microsoft.DotNet.SourceBuild.Tests/ArtifactsSizeTests.cs
+test/Microsoft.DotNet.SourceBuild.Tests/BaselineHelper.cs
+test/Microsoft.DotNet.SourceBuild.Tests/BasicScenarioTests.cs
+test/Microsoft.DotNet.SourceBuild.Tests/Config.cs
+test/Microsoft.DotNet.SourceBuild.Tests/DebugTestOutputHelper.cs
+… +46 more (see PR)",,,
+c059,P2,commit_format,https://github.com/bootstrap-vue-next/bootstrap-vue-next/pull/3134,[WIP] Fix BCarousel prev/next transition issue with model value,"## Conventional Commits ||| - Use conventional commit format: `feat:`, `fix:`, `docs:`, etc.",Initial plan,,,,
+c027,P1,changelog,https://github.com/Azure/azure-mcp/pull/604,Fix tool discovery timing issue when calling tools on fresh server instances,- Update CHANGELOG.md with your changes,"Initial plan
+Implement lazy tool loader map initialization in CompositeToolLoader
+Add AOT report existence check and update artifact publishing condition
+Fix formatting in CallToolHandler tests for consistency
+Fix concurrency issue in CompositeToolLoader lazy initialization
+Fix using statements ordering in CompositeToolLoader","eng/pipelines/templates/steps/analyze-aot-compact.yml
+src/Areas/Server/Commands/ToolLoading/CompositeToolLoader.cs
+tests/Areas/Server/UnitTests/Commands/ToolLoading/CompositeToolLoaderTests.cs",,,
+c013,P1,required_tests,https://github.com/demokratie-live/democracy-client/pull/1661,Replace deprecated react-native-markdown-view with react-native-markdown-display and create shared component,5. **Testing**: Write E2E tests for new user flows in `.maestro/flows/`,"Initial plan
+Replace react-native-markdown-view with react-native-markdown-display
+Fix TypeScript types and remove unused props per review comments
+Create shared CustomMarkdown component and add blue link styling
+Improve CustomMarkdown interface with better TypeScript types","package.json
+pnpm-lock.yaml
+src/components/CustomMarkdown/index.tsx
+src/screens/About/index.tsx
+src/screens/Faq/index.tsx",,,
+c093,P1,changelog,https://github.com/jrkropp/open-webui-developer-toolkit/pull/565,Fix streaming reasoning block flow,"Whenever `openai_responses_manifold.py` is modified, increment the version field following the rules above **and** add an entry to `CHANGELOG.md` under a new",refactor reasoning streaming,"functions/pipes/openai_responses_manifold/CHANGELOG.md
+functions/pipes/openai_responses_manifold/openai_responses_manifold.py",,,
+c160,P1,changelog,https://github.com/Azure/azure-sdk-for-python/pull/41747,[dev] Improve TypeSpec SDK generation workflow to align with codegen wiki guidelines,1. CREATE/UPDATE CHANGELOG.md with changes,"Initial plan
+Improve TypeSpec SDK generation workflow to align with codegen wiki guidelines",.github/copilot-instructions.md,,,
+c081,P1,required_tests,https://github.com/elizaOS/eliza/pull/5332,🔧 Fix Windows CI Issues - Comprehensive Solution,- Always write comprehensive tests,"Checkpoint before follow-up message
+Fix Windows CI reliability with enhanced Bun and test execution scripts
+Fix Windows CI issues with comprehensive Bun, process, and test reliability scripts
+Remove documentation markdown files",".github/workflows/cli-tests.yml
+.github/workflows/tauri-ci.yml
+PR_DESCRIPTION.md
+WINDOWS_CI_FIXES.md
+packages/cli/tests/cleanup-processes.ps1
+packages/cli/tests/fix-bun-windows.ps1
+packages/cli/tests/windows-test-helper.ps1",,,
+c023,P2,changelog,https://github.com/Azure/azure-sdk-for-java/pull/47916,Add checkstyle rule to validate serialization method completeness,- Update CHANGELOG.md with your changes,"Initial plan
+Add SerializableMethodsCheck for JsonSerializable and XmlSerializable…
+Fix duplicate comment headers in checkstyle configurations
+Update SerializableMethodsCheck and tests
+Update ServiceClientCheck
+fix formatting and checkstyle suppression package names
+fix reported checkstyle errors
+update search checkstyle
+Update sdk/search/azure-search-documents/checkstyle-suppressions.xml
+Fix SerializableMethodsCheck to skip validation for classes that exte…
+update search checkstyle suppression
+Merge branch 'main' into copilot/add-checkstyle-rule-validation
+Merge branch 'main' into copilot/add-checkstyle-rule-validation
+fix unreleased dependency list","eng/lintingconfigs/checkstyle/clientcore/checkstyle.xml
+eng/lintingconfigs/checkstyle/track2/checkstyle.xml
+eng/lintingconfigs/checkstyle/vnext/checkstyle.xml
+eng/versioning/version_client.txt
+sdk/keyvault-v2/azure-security-keyvault-administration/checkstyle-suppressions.xml
+sdk/keyvault-v2/azure-security-keyvault-certificates/checkstyle-suppressions.xml
+sdk/keyvault-v2/azure-security-keyvault-keys/checkstyle-suppressions.xml
+sdk/keyvault-v2/azure-security-keyvault-secrets/checkstyle-suppressions.xml
+sdk/monitor/azure-monitor-opentelemetry-exporter/src/main/java/com/azure/monitor/opentelemetry/exporter/implementation/quickpulse/model/QuickPulseMonitoringDataPoints.java
+sdk/openai/azure-ai-openai-stainless/src/samples/java/com/azure/ai/openai/stainless/FunctionCallingAsyncSample.java
+sdk/openai/azure-ai-openai-stainless/src/samples/java/com/azure/ai/openai/stainless/FunctionCallingSample.java
+sdk/openai/azure-ai-openai-stainless/src/test/java/com/azure/ai/openai/stainless/OpenAIOkHttpClientTestBase.java
+sdk/parents/azure-client-sdk-parent-v2/pom.xml
+sdk/parents/azure-client-sdk-parent/pom.xml
+sdk/parents/azure-data-sdk-parent/pom.xml
+sdk/parents/clientcore-parent/pom.xml
+sdk/search/azure-search-documents/checkstyle-suppressions.xml
+sdk/tools/linting-extensions/src/main/java/io/clientcore/linting/extensions/checkstyle/checks/SerializableMethodsCheck.java
+sdk/tools/linting-extensions/src/main/java/io/clientcore/linting/extensions/checkstyle/checks/ServiceClientCheck.java
+sdk/tools/linting-extensions/src/test/java/io/clientcore/linting/extensions/checkstyle/checks/SerializableMethodsCheckTest.java",,,
+c050,P2,commit_format,https://github.com/567-labs/instructor/pull/2093,Harden PDF.to_bedrock against SSRF and local file disclosure,- Use conventional commit format: `<type>(<scope>): <description>` ||| ## Conventional Commits ||| 5. Commit with conventional commit message,Harden PDF bedrock conversion against SSRF and file reads,"instructor/processing/multimodal.py
+tests/test_multimodal.py",,,
+c025,P1,changelog,https://github.com/jdereg/json-io/pull/410,Add JsonObject map-view tests,- Update `changelog.md` with a bullet about your change.,Add tests for JsonObject map views,"changelog.md
+src/test/java/com/cedarsoftware/io/JsonObjectMethodsTest.java",,,
+c118,P2,required_tests,https://github.com/ruvnet/ruflo/pull/1105,Add universal messaging gateway (SMS + Email) for remote AI access,- **Test-First**: Always write tests before implementation (Red-Green-Refactor) ||| - **Test-First**: Always write tests before implementation using parallel generation ||| - **Test-First**: Always write tests before implementation using parallel generation,"feat: multi-provider AI support with OpenRouter, Fireworks, and SMS/e…","v3/@claude-flow/cli/src/commands/providers.ts
+v3/@claude-flow/cli/src/services/email-gateway.ts
+v3/@claude-flow/cli/src/services/index.ts
+v3/@claude-flow/cli/src/services/messaging-bridge.ts
+v3/@claude-flow/cli/src/services/sms-gateway.ts
+v3/@claude-flow/providers/src/fireworks-provider.ts
+v3/@claude-flow/providers/src/index.ts
+v3/@claude-flow/providers/src/openrouter-provider.ts
+v3/@claude-flow/providers/src/provider-manager.ts
+v3/@claude-flow/providers/src/types.ts
+v3/@claude-flow/providers/src/universal-gateway.ts",,,
+c006,P1,commit_format,https://github.com/theopenco/llmgateway/pull/104,feat: add filters to recent activity section in dashboard,"- for git commit messages, always use the conventional commit style","feat: add filters to recent activity section in dashboard
+fix: resolve empty string values in SelectItem components
+Merge remote-tracking branch 'origin/main' into devin/1747395038-add-recent-activity-filters
+Merge branch 'main' into devin/1747395038-add-recent-activity-filters","apps/api/src/content/activity.spec.ts
+apps/api/src/content/logs.ts
+apps/gateway/package.json
+apps/gateway/src/api.e2e.ts
+apps/gateway/src/api.spec.ts
+apps/gateway/src/chat/chat.ts
+apps/gateway/src/lib/logs.ts
+apps/gateway/src/lib/redis.ts
+apps/gateway/src/scripts/generate-openapi.ts
+apps/gateway/src/serve.ts
+apps/gateway/src/test-utils/mock-log-insertion.ts
+apps/gateway/src/test-utils/test-helpers.ts
+apps/gateway/src/test-utils/worker-utils.ts
+apps/gateway/src/worker.ts
+apps/ui/src/components/dashboard/recent-logs.tsx
+apps/ui/src/components/date-range-select.tsx
+apps/ui/src/hooks/useLogs.ts
+docker-compose.yml
+eslint.config.mjs
+package.json
+pnpm-lock.yaml
+tsup.config.ts
+vitest.config.mts
+vitest/vitest.e2e.config.mts",,,
+c012,P1,required_tests,https://github.com/bdunderscore/modular-avatar/pull/1710,Fix CS8632 and CS0067 compiler warnings,- Write unit tests for all core business logic in `UnitTests~/`,"Initial plan
+Fix CS8632 and CS0067 compiler warnings","Runtime/ArmatureAwase/ArmatureLockJob.cs
+Runtime/ArmatureAwase/UpdateLoopController.cs
+Runtime/ReactiveObjects/VertexFilters/VertexFilterByAxisComponent.cs
+Runtime/ReactiveObjects/VertexFilters/VertexFilterByBoneComponent.cs",,,
+c031,P2,changelog,https://github.com/fern-api/fern/pull/16232,fix(deps): bump Go from 1.26.3 to 1.26.4 to fix CVE-2026-42504 in seed and generator containers,"3. **Versioning**: Update `CHANGELOG.md`, `VERSION`, and `/packages/cli/cli/versions.yml`","fix(deps): bump Go from 1.26.3 to 1.26.4 to fix CVE-2026-42504 in see…
+chore: simplify Dockerfile comments — remove verbose CVE listings","docker/seed/Dockerfile.go
+docker/seed/Dockerfile.php
+docker/seed/Dockerfile.python
+docker/seed/Dockerfile.ts
+generators/go/model/Dockerfile
+generators/go/sdk/Dockerfile
+generators/typescript/sdk/cli/Dockerfile",,,
+c135,P1,required_tests,https://github.com/chrxh/alien/pull/172,Add comprehensive tests for GenomeDescriptionEditService::createSubGenomesForPreview trimming functionality,- **Tests Required**: Include tests for new functionality,"Initial plan
+Add comprehensive tests for createSubGenomesForPreview trimming functionality",source/EngineTests/GenomeDescriptionEditServiceTests.cpp,,,
+c130,P1,commit_format,https://github.com/different-ai/note-companion/pull/377,Fix license key incorrectly shown as invalid when token limit reached,2. Follow conventional commits,"Fix license key validity check when token limit is reached
+Fix token limit error handling in API endpoints and UI
+Fix UI display issues for token limit errors
+Add upgrade plan button for token limit warning
+Fix token limit error handling in UI","packages/plugin/apiUtils.ts
+packages/plugin/index.ts
+packages/plugin/settings.ts
+packages/plugin/views/settings/account-data.tsx
+packages/plugin/views/settings/general-tab.tsx
+packages/web/app/api/check-key/route.ts
+packages/web/app/api/usage/route.ts
+packages/web/drizzle/schema.ts
+packages/web/lib/handleAuthorization.ts",,,
+c113,P2,commit_format,https://github.com/Significant-Gravitas/AutoGPT/pull/13048,"docs(blocks): document integration icon, auth patterns, auto-discovery, docs sync, and test patterns","**Conventional Commits**: Use format `type(scope): description` (e.g., `feat(backend): add API`) ||| - Use conventional commit messages (see below) ||| ### Conventional Commits ||| **Conventional Commit Types:** ||| Use conventional commit messages for all commits (e.g. `feat(backend): add API`). ||| - Use conventional commit titles with a scope (e.g. `feat(frontend): add feature`).","docs(blocks): document integration icon, auth patterns, auto-discover…
+Merge remote-tracking branch 'origin/dev' into ntindle/docs-update-bl…
+docs(blocks): fix _auth.py imports, async run, and standalone test ex…
+ci(backend): trigger backend CI to refresh codecov coverage (carryfor…
+Merge branch 'ntindle/docs-update-block-guides' of https://github.com…
+Revert ""ci(backend): trigger backend CI to refresh codecov coverage (…
+docs(backend): add heading to backend README
+docs(blocks): refresh authoring guidance against dev
+fix(docs): clarify provider discovery and metadata setup
+fix(docs): align SDK guide with provider metadata setup","docs/platform/block-sdk-guide.md
+docs/platform/new_blocks.md",,,
+c055,P1,required_tests,https://github.com/getsentry/sentry-cocoa/pull/6050,chore: Clean up workflow file filters,- Always include version numbers in test job names AND keep explanatory comments for flaky test management,"Refactor file-filters.yml: Improve organization and add comments
+fix formatting
+cleanup",.github/file-filters.yml,,,
+c179,P2,required_tests,https://github.com/514-labs/moosestack/pull/3468,"feat: add interactive browse, section navigation, and --web to `moose docs`",4. Write tests for new functionality ||| - Write unit tests for all public functions,"feat: add `moose docs` command for fetching LLM-optimized documentation
+feat: restructure `moose docs` with TOC tree, page fetch, search, and…
+feat: add interactive browse, section navigation, and --web flag to `…
+fix: auto-drill into single-group sections in browse picker
+docs: add `moose docs` and `moose feedback` to CLI reference
+fix: address review feedback for moose docs command
+fix: prevent auto-drill Back navigation loop in browse picker
+fix: replace external_subcommand with positional slug to fix flag par…
+fix: suppress success message in raw mode to avoid corrupting piped o…
+fix: complete Vitesse → GitHub theme migration for syntax highlighting
+Revert ""fix: complete Vitesse → GitHub theme migration for syntax hig…
+fix: suppress all success messages in raw mode to prevent output poll…
+fix: address security and performance issues from PR review
+refactor: centralize docs constants and normalize slug casing
+Merge main into claude/slack-add-moose-docs-cli-PPlTT
+fix(docs): address final review comments
+fix(docs): address coderabbitai review comments
+fix(docs): preserve slashes in URLs and use open crate
+fix(docs): don't dump guide content on Ctrl+C in raw mode","apps/framework-cli/src/cli.rs
+apps/framework-cli/src/cli/commands.rs
+apps/framework-cli/src/cli/routines/docs.rs
+apps/framework-cli/src/cli/routines/mod.rs
+apps/framework-cli/src/cli/settings.rs
+apps/framework-cli/src/utilities/capture.rs
+apps/framework-cli/src/utilities/constants.rs
+apps/framework-docs-v2/content/moosestack/moose-cli.mdx",,,
+c066,P2,changelog,https://github.com/567-labs/instructor/pull/2274,fix: raise IncompleteOutputException directly instead of wrapping in InstructorRetryException,"- **Update CHANGELOG.md**: Every PR that changes behavior (fix, feat, security, deprecation) must add an entry under the current `[Unreleased]` section in `CHANGELOG.md`. Format: `- **Area**: Description ([#PR](url))`",fix: raise IncompleteOutputException directly instead of wrapping in …,"instructor/core/retry.py
+tests/test_incomplete_output_not_wrapped.py",,,
+c083,P2,required_tests,https://github.com/oxc-project/oxc/pull/21502,feat(linter/prefer-template): implement autofix,4. Add tests for new features,"feat(linter/prefer-template): implement autofix
+style: apply rustfmt formatting
+docs: add comment explaining noop fix for octal escapes
+fix: use raw strings for test cases and add missing ESLint tests
+fix: restore original tests, only add fix vec
+refactor: use Expression::is_string_literal() in prefer-template dete…
+chore: remove stale comment
+chore: update stacktrace snapshot for Node.js v24.15.0
+fix: address clippy collapsible_if and disallowed_methods lints
+fix: address clippy needless_raw_string_hashes and explicit_auto_deref
+Merge branch 'main' into feat/prefer-template-fix
+fix snapshot
+u
+clippy
+Merge branch 'main' into feat/prefer-template-fix",crates/oxc_linter/src/rules/eslint/prefer_template.rs,,,
+c037,P1,commit_format,https://github.com/amplitude/Amplitude-TypeScript/pull/1198,fix(analytics-react-native): country uppercase with existing Kotlin version,Follow the [Conventional Commits](mdc:https:/www.conventionalcommits.org) specification as outlined in [CONTRIBUTING.md](mdc:CONTRIBUTING.md).,Revert Kotlin version to 1.7,packages/analytics-react-native/android/src/main/java/com/amplitude/reactnative/AndroidContextProvider.kt,,,

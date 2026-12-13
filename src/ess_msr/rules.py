@@ -11,7 +11,7 @@ from ess_msr import data
 from ess_msr.data import context_text
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Rule detection: simple keyword regexes per rule. They have false positives; validated by hand (validation.ipynb).
+# Rule detection: simple keyword regexes per rule. They have false positives; validated with `human_validation.py`.
 
 MANAGER = r"`?(pnpm|yarn|bun|uv|poetry)`?(?:\s*\([^)]*\))?"  # optional "(v9+)" after the name
 PACKAGE_MANAGER_PHRASES = [
@@ -37,34 +37,74 @@ RULE_PATTERNS = {
 }
 
 # Lines that match a pattern but are not a rule for every PR (found in hand validation)
-RELEASE_HEADING = r"\b(releas\w*|publish\w*|deploy\w*|version bump)\b"
+RELEASE_HEADING = r"\b(releas\w*|publish\w*|deploy\w*|version bump)\b|\bfrom (recent|merged) (pull requests|prs)\b"
+# "Don't edit `CHANGELOG.md` (auto-generated)": then other changelog lines in the context are outdated, not a rule
+CHANGELOG_GENERATED = (
+    r"\b(don'?t|do not|never)\s+(manually\s+)?(edit|update|modify|touch)\W+(the\s+)?changelog"
+    r"|changelog[^.\n]{0,40}\b(auto-?generated|generated automatically)"
+)
 NOT_A_RULE = (
     r"\b(if the user|if applicable|where applicable|when applicable|if needed|if necessary|when appropriate"
     r"|if possible|consider|for doc(umentation)? changes)\b"
     r"|same directory|next to|alongside|\bnam(ed|ing)\b|\blocated\b"  # where tests go, not that they are required
     r"|\b(pr|pull request) (description|template|body)\b"  # changelog section of the PR text, not a file
     r"|/changelog/"  # link to a changelog page, e.g. "[Update Indicator](/changelog/2024-06-10-...)"
+    r"|\bperformance tests?\b|\bbenchmarks?\b"  # perf tests live in their own projects, not in test files
+    r"|^[\W\d]*(\*\*[^*]*\*\*\W*)?if\b"  # "- **Log format**: If a specific format is required, write tests ..."
 )
+# A list item under a heading or lead-in line ("Stages:", "REQUIRED ACTIONS:") that names one task is a step of that task,
+# not a rule for every PR: "### New SQL Dialect / 6. Add tests for ...", "### STEP 4 / 1. Update CHANGELOG.md"
+TASK_SCOPE = (
+    r"\bstep\s*\d+|\bstages?\b|\bphases?\b|\brequired actions\b(?!.*\b(every|all|each)\b)"
+    # "### Adding a New Endpoint" is one task; "### Creating Pull Requests", "When modifying code:", "### Adding Tests" are not
+    r"|^\W*(new|adding|add|creating|create|implementing|modifying|when (adding|creating|modifying))\b"
+    r"(?!.*\b(tests?|testing|changelog|prs?|pull requests?|code|codebase)\b)"
+)
+FEATURE_SCOPE = r"\bnew (features?|functionality|code)\b|\badding (a |new )*features?\b"  # task = new features: keep, feature PRs only
+LIST_ITEM = r"\s*([-*+]|\d+[.)])\s"
 FILTERED_RULES = {"required_tests", "changelog"}
+
+
+def file_units(text, rule):
+    """Matching lines of one context file, with the heading / lead-in line they sit under."""
+    units, title, heading, lead, previous, in_code = [], "", "", "", "", False
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:  # code examples are not rules ("# Examples: test(cli): ...")
+            continue
+        if stripped.startswith("#"):
+            heading = lead = stripped
+            title = stripped if re.match(r"#\s", stripped) else title  # enclosing H1, e.g. "# Release Notes Workflow"
+        elif stripped and not re.match(LIST_ITEM, line) and not line[:1].isspace():
+            lead = stripped  # paragraph or "Stages:" line that introduces the next list
+        unit = f"{previous} {stripped}" if stripped[:1].islower() else stripped  # wrapped sentence
+        previous = unit if stripped else ""
+        if re.search(RULE_PATTERNS[rule], stripped, re.IGNORECASE):
+            scope = f"{heading}\n{lead}" if re.match(LIST_ITEM, line) else heading
+            units.append((unit, title, scope))
+    return units
 
 
 @cache
 def rule_units(hashes, rule):
-    """Matching lines of `rule` (joined with the lines they continue), minus release steps and conditional lines."""
-    units, heading, previous = [], "", ""
-    for line in context_text(hashes).splitlines():
-        stripped = line.strip()
-        if stripped.startswith("#"):
-            heading = stripped
-        unit = f"{previous} {stripped}" if stripped[:1].islower() else stripped  # wrapped sentence
-        previous = unit if stripped else ""
-        if not re.search(RULE_PATTERNS[rule], stripped, re.IGNORECASE):
-            continue
-        if rule in FILTERED_RULES and (
-            re.search(RELEASE_HEADING, heading, re.IGNORECASE) or re.search(NOT_A_RULE, unit, re.IGNORECASE)
-        ):
-            continue
-        units.append(unit)
+    """Matching lines of `rule` (joined with the lines they continue), minus release steps, task steps and conditional lines."""
+    if rule == "changelog" and re.search(CHANGELOG_GENERATED, context_text(hashes), re.IGNORECASE):
+        return ()
+    units = []
+    for file_hash in hashes:  # per file: headings and code blocks do not carry over into the next file
+        for unit, title, scope in file_units(data.read_file(file_hash), rule):
+            if rule in FILTERED_RULES:
+                if re.search(RELEASE_HEADING, f"{title}\n{scope}", re.IGNORECASE) or re.search(NOT_A_RULE, unit, re.IGNORECASE):
+                    continue
+                if any(re.search(TASK_SCOPE, line, re.IGNORECASE) for line in scope.splitlines()):
+                    if not re.search(FEATURE_SCOPE, scope, re.IGNORECASE):
+                        continue
+                    bugs = ", bug fixes" if re.search(r"\bbugs?\b|\bfix", scope, re.IGNORECASE) else ""
+                    unit = f"{unit} (new features{bugs})"  # applies_to then limits it to feature (and fix) PRs
+            units.append(unit)
     return tuple(units)
 
 
@@ -158,7 +198,8 @@ SOURCE_EXTENSIONS = {
 TEST_PATH = (
     r"(?i:(^|/)([\w-]+\.)*(unit|integration|e2e|functional)?(tests?|__tests__|specs?)/)"  # test folder: tests/, src/test/, Build.UnitTests/
     r"|(^|/)test_[^/]*$"  # test_ prefix:            test_foo.py
-    r"|(?i:[._-](test|spec)s?\.[a-z]+$)"  # test/spec suffix:        foo_test.go, foo.test.ts, Foo_Tests.cs
+    r"|(?i:[._-]\w*(test|spec)s?\.[a-z]+$)"  # test/spec suffix:        foo_test.go, foo.test.ts, Foo_Tests.cs, foo.clienttest.ts
+    r"|(?i:(^|/)(__snapshots__|snapshots)/|\.snap$)"  # snapshot tests:      __snapshots__/a.snap, tasks/coverage/snapshots/
     r"|[a-z0-9]Tests?\.[a-z]+$"  # CamelCase suffix:        FooTest.java, FooTests.cs
 )
 
@@ -213,10 +254,13 @@ def applies_to(unit, kind, changed_files):
             return False
     if kind == "docs":
         return False
-    only_new = re.search(r"\bnew\s+(\w+\s+)?(features?|functionality|code|endpoints?|algorithms?|apis?|modules?|components?|functions?|logic)\b|\bfeatures?\b|\bfunctionality\b|\bsignificant\b|\bnotable\b|user[- ]facing", unit, re.IGNORECASE)
+    only_new = re.search(r"\bnew\s+(\w+\s+)?(features?|functionality|code|endpoints?|algorithms?|apis?|modules?|components?|functions?|logic)\b|\bfeatures?\b|\bfunctionality\b|\bsignificant\b|\blarge\b|\bnotable\b|user[- ]facing"
+                         r"|\b(for|to)\s+(all\s+|any\s+|every\s+|each\s+)?new\b", unit, re.IGNORECASE)  # "E2E tests for new user flows"
     covers_fixes = re.search(r"\bbugs?\b|\bfix", unit, re.IGNORECASE)
     if only_new:
         return kind == "feature" or (kind == "fix" and covers_fixes is not None)
+    if covers_fixes:  # "include a regression test for the bug you are fixing"
+        return kind == "fix"
     return True
 
 
@@ -239,9 +283,16 @@ def check_required_tests(pr, units=None):
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Changelog: applies if the PR changed a source file (and the rule's scope covers the PR); complied if it changed a
-# changelog file (`CHANGELOG.md`, `docs/changelog/...`) or a changeset (`.changeset/*.md`), otherwise violated.
+# changelog file (`CHANGELOG.md`, `docs/changelog/...`), a changeset / news fragment (`.changeset/*.md`, `changes/*.yml`),
+# or a non-source file the rule sentence names (fern: "Update `CHANGELOG.md`, `VERSION`, and `versions.yml`"), otherwise violated.
 
-CHANGELOG_PATH = r"changelog|(^|/)\.changeset/|(^|/)changes\.md$"
+CHANGELOG_PATH = r"changelog|(^|/)\.changeset/|(^|/)changes\.md$|(^|/)(\.?changes|newsfragments)/"
+
+
+def named_files(units):
+    """Basenames of non-source files the rule sentences name. Source files are triggers ("whenever `foo.py` changes")."""
+    names = {path.rsplit("/", 1)[-1].lower() for unit in units for path in re.findall(r"[\w./-]+\.\w+", unit)}
+    return {name for name in names if "." + name.rsplit(".", 1)[-1] not in SOURCE_EXTENSIONS}
 
 
 def only_when_file_changes(unit, changed_files):
@@ -261,7 +312,8 @@ def check_changelog(pr, units=None):
     if not rule_applies(pr, "changelog", units):
         return "not_applicable"
     changelog_path = CHANGELOG_PATH + ("|(^|/)readme\\.md$" if any(re.search(r"readme", u, re.IGNORECASE) for u in units) else "")
-    if any(re.search(changelog_path, f, re.IGNORECASE) for f in pr.changed_files):
+    named = named_files(units)
+    if any(re.search(changelog_path, f, re.IGNORECASE) or f.rsplit("/", 1)[-1].lower() in named for f in pr.changed_files):
         return "complied"
     return "violated"
 
@@ -285,9 +337,16 @@ def label(prs):
 
 
 def load_labeled():
-    """`prs` (P1 agent PRs + the `rules` their context files state) and `pr_rule` (every labelled (PR, rule) pair)."""
+    """`prs` (P1 agent PRs + the `rules` their context files state) and `pr_rule` (every labelled (PR, rule) pair).
+
+    Only repos that state a rule at some point are kept (RQ2 also needs their PRs from before the rule); changed files
+    come from GitHub (`data.with_details`, cached in `data/p1/raw/details/`).
+    """
     prs = data.load_prs()
     prs["rules"] = prs.context_hashes.apply(stated_rules)
+    prs = prs[prs.repo.isin(prs.repo[prs.rules.str.len() > 0])].copy()
+    prs = data.with_details(prs, data.P1_DETAILS)
+    print(prs.changed_files.isna().sum(), "of", len(prs), "PRs have no details (deleted PR or repo)")
     return prs, label(prs)
 
 
@@ -304,7 +363,8 @@ if __name__ == "__main__":  # uv run python -m ess_msr.rules
     assert check_package_manager(pnpm_pr, {"pnpm"}) == "violated"
     assert check_package_manager(PR(changed_files={"examples/a/package-lock.json"}, added_files={"examples/a/package-lock.json"}), {"pnpm"}) == "not_applicable"
 
-    assert [is_test_file(f) for f in ["tests/test_app.py", "pkg/x_test.go", "src/FooTest.java", "Foo.UnitTests/A.cs", "tests/uv.lock"]] == [True] * 4 + [False]
+    assert [is_test_file(f) for f in ["tests/test_app.py", "pkg/x_test.go", "src/FooTest.java", "Foo.UnitTests/A.cs", "a/x.clienttest.ts",
+                                      "src/__snapshots__/a.snap", "tests/uv.lock", "src/latest.ts"]] == [True] * 6 + [False] * 2
     assert [is_source_file(f) for f in ["src/app.py", "tests/test_app.py", "README.md"]] == [True, False, False]
     assert [pr_kind(t) for t in ["feat: x", "Fix crash", "Update docs", "Add login", "Bump deps", "Hello"]] == ["feature", "fix", "docs", "feature", "other", "unknown"]
 
@@ -312,4 +372,35 @@ if __name__ == "__main__":  # uv run python -m ess_msr.rules
     assert check_required_tests(PR(title="Add login", changed_files={"src/app.py"}), new_features_only) == "violated"
     assert check_required_tests(PR(title="Fix crash", changed_files={"src/app.py"}), new_features_only) == "not_applicable"
     assert check_changelog(PR(title="Add x", changed_files={"src/a.ts", "CHANGELOG.md"}), ("Update CHANGELOG.md",)) == "complied"
+    fern_rule = ("3. **Versioning**: Update `CHANGELOG.md`, `VERSION`, and `/packages/cli/cli/versions.yml`",)
+    assert check_changelog(PR(title="Add x", changed_files={"src/a.ts", "generators/go/versions.yml"}), fern_rule) == "complied"
+    assert check_changelog(PR(title="Add x", changed_files={"src/a.ts", "changes/unreleased/x.yml"}), ("Update the changelog",)) == "complied"
+    assert check_changelog(PR(title="Add x", changed_files={"src/foo.py"}), ("Whenever `foo.py` changes, update the changelog",)) == "violated"
+    assert re.search(CHANGELOG_GENERATED, "- Don't edit `CHANGELOG.md` (auto-generated)", re.IGNORECASE)
+    assert check_required_tests(PR(title="Fix crash", changed_files={"src/a.cs"}), ("Large changes should always include test changes.",)) == "not_applicable"
+    assert re.search(NOT_A_RULE, "Buffer indicators must include performance tests in `tools/performance`", re.IGNORECASE)
+    flows_rule = ("5. **Testing**: Write E2E tests for new user flows in `.maestro/flows/`",)
+    assert check_required_tests(PR(title="Fix PDF loading", changed_files={"src/pdf.tsx"}), flows_rule) == "not_applicable"
+    assert check_required_tests(PR(title="Add login flow", changed_files={"src/login.tsx"}), flows_rule) == "violated"
+    regression_rule = ("Your PR should include a regression test for the bug you are fixing.",)
+    assert check_required_tests(PR(title="ci: retry bot runs", changed_files={"ci/x.py"}), regression_rule) == "not_applicable"
+    release = "### **2. Release Preparation**\nBefore release:\n1. **Update CHANGELOG.md:**\n"
+    dialect = "### New SQL Dialect\n6. Add additional tests for any Sqruff-specific extensions\n"
+    general = "## Development Guidelines\n6. **Always add unit tests** for new or changed code\n"
+    feature = "### Adding a New Feature\n1. Always add tests\n"
+    testing = "### Adding Tests\n- Always add tests for every change\n"
+    fenced = "```\n# Examples: test(cli): add tests for x\n```\n"
+    assert [len(file_units(t, "required_tests") or file_units(t, "changelog")) for t in [release, dialect, general, fenced]] == [1, 1, 1, 0]
+    units = lambda text, rule: rule_units.__wrapped__((text,), rule)  # ponytail: test hook, text stands in for a file hash
+    data.read_file, _read = (lambda text: text), data.read_file
+    assert units(release, "changelog") == ()
+    assert units(dialect, "required_tests") == ()
+    assert units(general, "required_tests") == ("6. **Always add unit tests** for new or changed code",)
+    assert units(feature, "required_tests") == ("1. Always add tests (new features)",)
+    assert units(testing, "required_tests") == ("- Always add tests for every change",)
+    for general_heading in ["### Creating Pull Requests\n", "When modifying code:\n", "### Required Actions for Every PR\n", "When modifying this codebase:\n"]:
+        assert units(general_heading + "1. Always add tests for every change\n", "required_tests") == ("1. Always add tests for every change",)
+    assert units("When adding new features or fixing bugs:\n- Always add unit tests\n", "required_tests") == ("- Always add unit tests (new features, bug fixes)",)
+    assert units("- **Logs**: If a format is required, write tests to validate it\n", "required_tests") == ()
+    data.read_file = _read
     print("ok")

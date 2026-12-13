@@ -1,4 +1,114 @@
-# Výsledky RQ1, RQ2 a RQ3 (P1 = AIDev, 2025)
+# Výsledky RQ1–RQ4 (P1 = AIDev 2025, P2 = vlastné dáta 2026)
+
+## Zhrnutie zrozumiteľne
+
+Táto časť je pre čitateľa mimo oblasti. Podrobné metódy, tabuľky a validácia sú nižšie, od časti „Kde je čo“.
+
+### O čom to je
+
+AI agenti na programovanie (GitHub Copilot, Claude Code, Cursor, Devin, OpenAI Codex) dnes sami otvárajú pull requesty (PR). PR je návrh zmeny kódu, ktorý človek z projektu buď schváli a zlúči do projektu (merge), alebo zamietne.
+
+Veľa projektov má preto v repozitári súbor s pokynmi pre agentov, napríklad `AGENTS.md` alebo `CLAUDE.md` (ďalej „context file“). Ľudia doň píšu pravidlá ako „používaj pnpm“ alebo „ku každej novej funkcii pridaj testy“.
+
+Pýtame sa štyri veci:
+1. **RQ1:** Ako často agenti tieto pravidlá porušujú?
+2. **RQ2:** Dodržiavajú ich *preto*, že sú zapísané?
+3. **RQ3:** Čo sa stane s PR, ktorý pravidlo poruší?
+4. **RQ4:** Zlepšilo sa to medzi rokmi 2025 a 2026?
+
+### Dáta
+
+| | 2025 (P1) | 2026 (P2) |
+|---|---|---|
+| Odkiaľ | AIDev, verejný výskumný dataset PR od agentov | vlastné stiahnutie z GitHubu |
+| PR od agentov | 71 677 | 5 698 v 50 vybraných repo (január – jún 2026) |
+| Z toho v repo, ktoré malo context file | 23 058 PR v 1 303 repo | všetky (repo sme vyberali tak) |
+| Posúdené | 3 325 dvojíc (PR, pravidlo) bez `not_applicable` | 3 998 PR v 36 repo (náhodne najviac 300 na repo) |
+
+Obsah context files berieme z datasetu GHAgentFiles, ktorý má celú ich históriu. Pre každý PR tak vieme, čo v súbore stálo v deň, keď agent PR otvoril. Kontrolujeme iba pravidlá, ktoré v tom čase naozaj platili.
+
+### Štyri pravidlá, ktoré kontrolujeme
+
+| Pravidlo | Čo znamená | Ako vyzerá porušenie |
+|---|---|---|
+| Changelog | Každú zmenu zapísať do súboru so zoznamom zmien (`CHANGELOG.md`). | PR mení kód, ale changelog nie. |
+| Testy | K novému alebo zmenenému kódu pridať aj testy. | PR mení kód, ale žiadny test. |
+| Formát názvu | Názov PR alebo commitu v tvare `feat: pridaj prihlásenie` (Conventional Commits). | Názov aj všetky commity v inom tvare, napr. `Add sidebar`. |
+| Package manager | Na knižnice používať predpísaný nástroj, napr. pnpm namiesto npm. | PR pridá súbor iného nástroja (napr. nový `package-lock.json` v pnpm projekte). |
+
+Vybrali sme pravidlá, ktoré sa dajú overiť automaticky zo zmenených súborov a názvov. Program pre každý PR rozhodne: pravidlo **dodržané**, **porušené**, alebo sa PR **netýka** (napr. PR mení len dokumentáciu, takže testy netreba). Kontrola je zámerne zhovievavá: keď si nie je istá, rozhodne v prospech agenta.
+
+**Miera porušenia** = koľko percent PR, ktorých sa pravidlo týka, ho porušilo. Uvádzame ju dvakrát: cez všetky PR a „v priemernom repo“. Pri druhej váži každý projekt rovnako, aby jeden veľký projekt neprehlasoval ostatné.
+
+### RQ1: Ako často agenti porušujú pravidlá?
+
+**Odpoveď: Jednoduché formálne pravidlá väčšinou dodržia. Pravidlá, ktoré znamenajú prácu navyše, porušujú často.**
+
+| Pravidlo | Posúdené PR | Porušené (všetky PR) | Porušené (priemerné repo) | Po oprave validáciou (všetky PR) |
+|---|---:|---:|---:|---:|
+| Changelog | 311 | 26 % | 42 % | 13 % (13–24 %) |
+| Testy | 815 | 26 % | 29 % | 23 % (7–28 %) |
+| Formát názvu | 2 041 | 13 % | 22 % | 13 % |
+| Package manager | 158 | 9 % | 15 % | – |
+
+- Posledný stĺpec opravuje mieru o chyby automatickej kontroly, ktoré našla validácia (pozri „Nakoľko sa dá číslam veriť“). Rozsah v zátvorke ukazuje, ako veľmi sa číslo hýbe podľa toho, kto rozhodol sporné prípady.
+- Changelog chýba zhruba v každom siedmom až štvrtom PR, kde ho pravidlo vyžaduje, testy zhruba v každom štvrtom. Číslo pri testoch je najmenej isté.
+- Medzi nástrojmi sú veľké rozdiely. Pri testoch (priemerné repo): Claude Code 25 %, Copilot 27 %, Cursor 40 %, Codex 42 %, Devin 75 %. Devin má však pri testoch len 13 PR v 2 repo. Codex takmer nikdy nevynechá changelog (1 %).
+
+### RQ2: Dodržiavajú agenti pravidlo preto, že je zapísané?
+
+Ako sme to zistili: v tom istom repo porovnávame PR od agentov pred dňom, keď sa pravidlo objavilo v context file, a po ňom. Ak sa agenti zlepšia práve po zapísaní pravidla, je to dôkaz, že ho čítajú. Aby sme vylúčili, že sa v tom čase zlepšil celý projekt, porovnávame to aj s PR od ľudí v tých istých repo.
+
+**Odpoveď: Pri formáte názvu áno. Pri testoch pravdepodobne áno, ale s výhradou. Package manager agenti dodržia aj bez pravidla.**
+
+- **Formát názvu:** v typickom repo klesli porušenia z 24 % na 5 % a šanca porušenia klesla asi o dve tretiny (štatisticky významné). Ľudia sa v tom istom čase nezlepšili (4 % → 21 %), takže zlepšenie nie je len zmenou celého projektu. Ľudských PR je však málo (107 v 5 repo).
+- Oba efekty platia aj vtedy, keď zohľadníme nástroj a čas (agenti sa v priebehu 2025 zlepšovali aj sami): formát názvu OR 0.33, testy 0.42.
+- **Testy:** v typickom repo klesli porušenia z 56 % na 27 %, zlepšenie v 8 z 11 repo (štatisticky významné). Kontrola testov je však najmenej presná (pozri validáciu). Obe strany porovnania kontroluje ten istý program v tých istých repo, takže sa jeho chyby čiastočne vyrušia, ale nie nutne úplne.
+- **Package manager:** porušení je takmer nula aj pred zapísaním pravidla. Agent sa riadi súborom, ktorý už v projekte je (napr. `pnpm-lock.yaml`), takže pravidlo nič nemení.
+
+### RQ3: Čo sa stane s PR, ktorý pravidlo poruší?
+
+**Odpoveď: Porušenie sa takmer nikdy neopraví. PR sa buď zamietne, alebo sa zlúči aj s porušením. Ľudia v komentároch porušenie skoro nikdy nespomenú.**
+
+- 31 až 64 % porušujúcich PR projekt zamietne, 26 až 43 % zlúči aj s porušením (pri Claude Code a Codexe 55 až 70 %). Že človek porušenie opravil a až potom PR zlúčil, vidíme najviac v 7 % prípadov. Merať sa to dá len pri Copilote, Devine a Cursore, ktoré commitujú pod vlastným účtom; pri Claude Code a Codexe nevieme odlíšiť commit človeka od commitu agenta.
+- PR so zlým formátom názvu sa zlučujú zreteľne menej, pri ostatných pravidlách je rozdiel menší a nie štatisticky istý:
+
+  | Pravidlo | Zlúčené, keď dodržané | Zlúčené, keď porušené |
+  |---|---:|---:|
+  | Formát názvu | 79 % | 40 % |
+  | Changelog | 89 % | 55 % (rozdiel nie je štatisticky istý) |
+  | Testy | 75 % | 60 % (rozdiel nie je štatisticky istý) |
+  | Package manager | 56 % | 31 % (porušení je len 13) |
+
+  Je to súvislosť, nie nutne príčina. Nie sú to len nedokončené `[WIP]` PR (bez nich OR 0.21), ale efekt pochádza len z Cursoru a Copilotu. Pri Codexe, Claude Code a Devinovi rozdiel nie je. Pravdepodobne nekonvenčný názov často znamená PR, ktorý používateľ opustil (agent nikdy nenahradil názov issue), nie že ho maintaineri zamietli kvôli názvu.
+- Človek v komentároch spomenie porušené pravidlo len v 0 až 2 % porušujúcich PR (pri package manageri 1 z 13).
+
+### RQ4: Zlepšilo sa to medzi 2025 a 2026?
+
+Ako sme to zistili: zobrali sme 36 repo, v ktorých agenti pracovali v oboch rokoch, a v každom porovnali 2025 s 2026. Každý nástroj porovnávame sám so sebou, s rovnakými pravidlami aj rovnakou kontrolou.
+
+**Odpoveď: Nenašli sme dôkaz, že by agenti v 2026 dodržiavali zapísané pravidlá lepšie.** Celkové zlepšenie (OR 0.41) je celé len formát názvu. Bez neho je OR 0.93 (nevýznamné). A formát názvu sa v tých istých repo rovnako zlepšil aj ľuďom.
+
+- **Formát názvu:** v priemernom repo 15 % → 4 %, zlepšenie v 20 z 22 repo. Ľudia v tých istých repo sa však zlepšili rovnako (20 % → 3 %). Zlepšenie je teda aspoň čiastočne trend celých projektov, nie len lepšie čítanie pokynov.
+- **Testy:** bez jasnej zmeny (36 % → 44 %, štatisticky neisté). Keď v oboch rokoch kontrolujeme proti tomu istému zneniu pravidla, väčšina nástrojov sa skôr zlepšila. Výnimkou je Copilot, ktorý sa zhoršil aj pri rovnakom znení (36 % → 59 %). Kontrola testov je však najmenej presná.
+- **Podľa nástroja:**
+  - Cursor a Codex sa zlepšili výrazne, šanca porušenia je asi o tri štvrtiny nižšia.
+  - Claude Code sa zlepšil, ale nie štatisticky isto. Najlepší bol už v 2025.
+  - Copilot sa celkovo nezmenil: lepší pri formáte názvu a changelogu, horší pri testoch.
+  - Devin má porovnateľné PR len v 1 repo, takže ho nehodnotíme.
+- **Package manager** je takmer bez porušení v oboch rokoch. **Changelog** má len 1 porovnateľné repo, záver z neho nerobíme.
+- **Samotné context files narástli.** Medián v týchto repo stúpol z 1 súboru a 161 riadkov na 3 súbory a 325 riadkov. Formát názvu predpisuje 24 repo namiesto 17, testy 19 namiesto 14.
+
+### Celkový obraz
+
+Agenti zapísané pravidlá čiastočne čítajú a nasledujú, najmä tie jednoduché a formálne. Pravidlá s prácou navyše (testy, changelog) porušujú často a projekty to väčšinou nezachytia ani neopravia. Medzi 2025 a 2026 sa zlepšil hlavne formát názvov, a to rovnako u agentov aj u ľudí. Pri ostatných pravidlách zmenu nevidíme. Kontrola formátu názvu je spoľahlivá, pri testoch a changelogu sú čísla menej presné (pozri Validácia).
+
+### Nakoľko sa dá číslam veriť
+
+- **Automatická kontrola nie je dokonalá.** Overili sme ju na novej vzorke, ktorú sme pri opravách nepoužili (časť Validácia). Formát názvu je spoľahlivý (15 z 15 porušení skutočných v oboch rokoch). Pri changelogu je skutočných 64 % (2025) a 78 % (2026) porušení, pri testoch len 36 % (2025) a 60 % (2026). Program nevidí testy napísané priamo v zdrojovom súbore (Rust) a vyžaduje testy aj pri PR, ktoré menia len CI alebo závislosti. Preto uvádzame aj opravené miery.
+- **Validáciu robili modely a autor, nie nezávislí ľudia.** Každý riadok naslepo označili dva modely (autor + Gemini a autor + Claude). Sporné prípady a náhodnú vzorku zhodných rozhodol autor, ktorý si ako pomôcku nechal riadky najprv predoznačiť Claudom a potom ich prešiel a opravil. Preto to nenazývame ľudskou validáciou a uvádzame aj rozsah výsledkov, keď všetky spory vyhrá jeden alebo druhý model.
+- **Detekcia agentov v 2026 sedí.** Všetkých 99 rozhodnutých PR priradených nástroju je naozaj od toho nástroja. Z 27 PR označených ako ľudské však 8 nesie stopu agenta (commity spoluautorované Claude Code, Codexom alebo Copilotom).
+- **Nevidíme, aký model bol za nástrojom.** „Copilot 2026“ znamená čokoľvek, čo Copilot v prvej polovici 2026 používal.
 
 ## Kde je čo
 
@@ -11,17 +121,20 @@
 | RQ1 analýza | `src/ess_msr/rq1.ipynb` |
 | RQ2 analýza | `src/ess_msr/rq2.ipynb` |
 | RQ3 analýza | `src/ess_msr/rq3.ipynb` |
-| Kontrola regexov + export package-manager porušení | `src/ess_msr/validation.ipynb` |
-| Ručná kontrola package-manager porušení | `validation/package_manager_violations.csv` (23 riadkov, vyplnené `correct` + `note`) |
-| Ručná validácia 100 párov (PR, pravidlo) | `validation/validation_sample.csv` (`rule_correct`, `label_correct`, `note`) |
-| Overenie opravených checkerov (30 nových porušení) | `validation/validation_sample_v2.csv` (`label_final` = label finálneho checkera) |
+| P2: zoznam 2026 PR, stiahnutie detailov, labelovanie | `src/ess_msr/p2_prs.py` (cache v `data/p2/raw/`) |
+| RQ4 analýza | `src/ess_msr/rq4.ipynb` |
+| Validácia: hárky, kontrola, skóre | `src/ess_msr/human_validation.py` (`check`, `score`) |
+| Pravidlá labelovania, prompty a záznam o modeloch | `validation/CODEBOOK.md`, `validation/LLM_ANNOTATION.md` |
+| Validácia kolo 2 (po opravách): hárky A/B, spory, skóre | `validation/checker_*.csv`, `validation/detection_*.csv`, `validation/score.txt` |
+| Validácia kolo 1 (pred opravami) | `validation/round1/` |
+| Staršie kontroly (labely navrhol Claude, staršie checkery) | `validation/package_manager_violations.csv`, `validation/validation_sample*.csv` |
 | Dáta GHAgentFiles | `instruction-data/` (AIDev sa ťahá z Hugging Face) |
 
 ## Dáta
 
 - 71 677 agent PR v AIDev v4
-- 23 422 PR v 1 326 repo malo v čase otvorenia context file (AGENTS.md, CLAUDE.md, ...)
-- 590 z nich nemá info o zmenených súboroch, preto ich vynechávame
+- 23 058 PR v 1 303 repo malo v čase otvorenia context file (AGENTS.md, CLAUDE.md, ...)
+- Zmenené súbory a názvy commitov sťahujeme z GitHubu pre oba roky rovnako (čistý diff PR). 31 zo 7 336 PR pod niektorým pravidlom už neexistuje, tie vynechávame.
 
 ## Pravidlá, ktoré kontrolujeme (s príkladmi)
 
@@ -39,11 +152,12 @@ Takto to znie v AGENTS.md / CLAUDE.md (reálne citáty z dát):
 Ako to kontrolujeme:
 - Pravidlo sa uplatní iba na PR, ktoré zmenili zdrojový kód (`.py`, `.ts`, `.java`, ...). PR, ktoré menia len dokumentáciu, dostanú `not_applicable`.
 - Pravidlo sa musí týkať daného PR (rozsah pravidla, pozri `README.md` §2):
-  - riadky v sekcii o release/publish, podmienené riadky („if applicable“, „if the user asks“) a odkazy na `/changelog/` stránky za pravidlo nepovažujeme;
-  - druh PR určíme z titulku (`feat`/Add… = feature, `fix`/Fix… = fix, docs, iné). Pravidlo „pre nové funkcie“ alebo „pre významné zmeny“ sa uplatní len na feature PR, pri zmienke o bugoch aj na fix PR. Docs-only PR sú `not_applicable`;
+  - riadky v sekcii o release/publish alebo o písaní release notes „from recent pull requests“ (počíta sa aj nadradený `#` nadpis; `#` riadky v bloku kódu nie sú nadpisy), podmienené riadky („if applicable“, „if the user asks“) a odkazy na `/changelog/` stránky za pravidlo nepovažujeme;
+  - ak context file zároveň hovorí, že changelog je auto-generovaný alebo sa nemá editovať, changelog pravidlo neplatí vôbec (promptfoo má v súboroch oboje: „ALL PRs must update the changelog“ aj „Don't edit `CHANGELOG.md` (auto-generated)“);
+  - druh PR určíme z titulku (`feat`/Add… = feature, `fix`/Fix… = fix, docs, iné). Pravidlo „pre nové funkcie“ alebo „pre významné / veľké zmeny“ sa uplatní len na feature PR, pri zmienke o bugoch aj na fix PR. Docs-only PR sú `not_applicable`;
   - pravidlo pre konkrétny jazyk („unit tests for new Python functions“) sa uplatní len ak PR mení súbory toho jazyka.
   - pravidlo „whenever `foo.py` is modified“ sa uplatní len ak sa `foo.py` zmenil.
-- `complied` = PR zmenil aj changelog (`CHANGELOG.md`, `docs/changelog/...`, `.changeset/*.md`, alebo `README.md`, ak pravidlo hovorí, že changelog je tam).
+- `complied` = PR zmenil aj changelog (`CHANGELOG.md`, `docs/changelog/...`, `.changeset/*.md`, `changes/...`, `newsfragments/...`, nezdrojový súbor, ktorý pravidlo menuje – napr. fern: „Update `CHANGELOG.md`, `VERSION`, and `versions.yml`“ – alebo `README.md`, ak pravidlo hovorí, že changelog je tam).
 - `violated` = PR zmenil kód, ale changelog nie.
 
 Príklad:
@@ -65,10 +179,11 @@ Takto to znie v context file (reálne citáty):
 Ako to kontrolujeme:
 - Uplatní sa iba na PR, ktoré zmenili zdrojový kód.
 - Pravidlo sa musí týkať daného PR (rozsah pravidla, pozri `README.md` §2):
-  - riadky v sekcii o release/publish, podmienené riadky („if applicable“, „if the user asks“) a odkazy na `/changelog/` stránky za pravidlo nepovažujeme;
-  - druh PR určíme z titulku (`feat`/Add… = feature, `fix`/Fix… = fix, docs, iné). Pravidlo „pre nové funkcie“ alebo „pre významné zmeny“ sa uplatní len na feature PR, pri zmienke o bugoch aj na fix PR. Docs-only PR sú `not_applicable`;
+  - riadky v sekcii o release/publish, podmienené riadky („if applicable“, „if the user asks“), riadky o performance testoch a benchmarkoch a odkazy na `/changelog/` stránky za pravidlo nepovažujeme;
+  - kroky postupu pre jednu konkrétnu úlohu („Adding a new provider“, „Step 3“) za pravidlo nepovažujeme; ak je úlohou nová funkcia všeobecne („When adding new features:“), riadok platí len pre feature PR;
+  - druh PR určíme z titulku (`feat`/Add… = feature, `fix`/Fix… = fix, docs, iné). Pravidlo „pre nové funkcie“ alebo „pre významné / veľké zmeny“ sa uplatní len na feature PR, pri zmienke o bugoch aj na fix PR. Pravidlo, ktoré hovorí len o bugoch („a regression test for the bug you are fixing“), sa uplatní len na fix PR. Docs-only PR sú `not_applicable`;
   - pravidlo pre konkrétny jazyk („unit tests for new Python functions“) sa uplatní len ak PR mení súbory toho jazyka.
-- `complied` = PR zmenil aj aspoň jeden testový súbor (`tests/...`, `test_foo.py`, `foo_test.go`, `foo.test.ts`, `FooTest.java`, `Foo_Tests.cs`, `Foo.UnitTests/...`; lockfile v testovom priečinku sa nepočíta).
+- `complied` = PR zmenil aj aspoň jeden testový súbor (`tests/...`, `test_foo.py`, `foo_test.go`, `foo.test.ts`, `foo.clienttest.ts`, `FooTest.java`, `Foo_Tests.cs`, `Foo.UnitTests/...`, snapshot testy v `__snapshots__/` / `snapshots/`; lockfile v testovom priečinku sa nepočíta).
 - `violated` = PR zmenil kód a nezmenil žiadny test.
 
 Príklad:
@@ -130,7 +245,7 @@ Ako to kontrolujeme:
 2. Berieme do úvahy iba lockfiles z toho istého ekosystému. Lockfiles v priečinkoch `test/`, `fixtures/` a `examples/` ignorujeme, lebo ide o ukážkové projekty.
 3. `violated` = PR pridal nový lockfile iného managera (napr. nový `package-lock.json` v pnpm repe).
 4. `complied` = PR menil iba lockfiles požadovaného managera (napr. iba `pnpm-lock.yaml`).
-5. `not_applicable` = PR nemenil žiadny relevantný lockfile. Týka sa to väčšiny PR (1 712 z 1 979).
+5. `not_applicable` = PR nemenil žiadny relevantný lockfile. Týka sa to väčšiny PR (1 767 z 1 925).
 
 Úpravu už existujúceho „cudzieho“ lockfilu za porušenie nepovažujeme, lebo niektoré podbalíky legitímne používajú iný manager.
 
@@ -145,31 +260,31 @@ Príklad (repo vyžaduje pnpm):
 ### Na čo dať pozor pri prezentácii
 
 - Checkery sú zámerne benevolentné. Radšej prehliadneme porušenie, než by sme si nejaké vymysleli.
-- Changelog a testy: druh PR odhadujeme len z titulku, takže časť PR skončí ako `not_applicable` aj keď pravidlo platilo (napr. „Update docs…“ PR, ktorý mení aj kód). Po oprave checkerov je precision porušení ~80 % (pozri Validácia), nie 100 %.
+- Changelog a testy: druh PR odhadujeme len z titulku, takže časť PR skončí ako `not_applicable` aj keď pravidlo platilo (napr. „Update docs…“ PR, ktorý mení aj kód). Na novej vzorke je skutočných 36–60 % porušení testov a 64–78 % porušení changelogu (pozri Validácia).
 
 ## RQ1: Ako často agenti porušujú pravidlá z context file?
 
 Violation rate = violated / (complied + violated). `repo_avg` je priemer per-repo rates, takže každé repo váži rovnako.
 
-| Pravidlo | PR | Repo | Violation rate | Repo-avg rate |
-|---|---:|---:|---:|---:|
-| changelog | 514 | 31 | 38 % | 50 % |
-| required_tests | 1 050 | 125 | 25 % | 26 % |
-| commit_format | 2 043 | 139 | 12 % | 20 % |
-| package_manager | 267 | 61 | 9 % | 18 % |
+| Pravidlo | PR | Repo | Violation rate | Repo-avg rate | Opravená (validácia) |
+|---|---:|---:|---:|---:|---:|
+| changelog | 311 | 20 | 26 % | 42 % | 13 % (13–24 %) |
+| required_tests | 815 | 114 | 26 % | 29 % | 23 % (7–28 %) |
+| commit_format | 2 041 | 142 | 13 % | 22 % | 13 % |
+| package_manager | 158 | 43 | 9 % | 15 % | – |
 
-Jednoduché formálne pravidlá (conventional commits, package manager) agenti väčšinou dodržia. Pravidlá, ktoré znamenajú prácu navyše, teda pridať testy alebo doplniť changelog, porušujú často. Changelog vynechajú zhruba v každom treťom PR, kde ho pravidlo vyžaduje (v priemernom repe v polovici).
+Jednoduché formálne pravidlá (conventional commits, package manager) agenti väčšinou dodržia. Pravidlá, ktoré znamenajú prácu navyše, teda pridať testy alebo doplniť changelog, porušujú častejšie. Pri testoch je surová miera 26 % blízko opravenej 23 %, ale len preto, že sa vyrušia dve veľké chyby: program označí za porušenie veľa PR, ktoré testy mali (v zdrojovom súbore) alebo ich nepotrebovali (CI), a zároveň prehliadne porušenia v PR, ktoré považuje za `not_applicable`.
 
 ### Podľa agenta (repo-avg violation rate)
 
 | Pravidlo | Claude Code | Copilot | Cursor | Devin | Codex |
 |---|---:|---:|---:|---:|---:|
-| changelog | 70 % | 48 % | 86 % | 98 % | 15 % |
-| commit_format | 5 % | 34 % | 29 % | 31 % | 10 % |
-| package_manager | 0 % | 26 % | 16 % | 0 % | 14 % |
-| required_tests | 21 % | 23 % | 41 % | 80 % | 34 % |
+| changelog | 67 % | 39 % | 100 % | 100 % | 1 % |
+| commit_format | 4 % | 38 % | 29 % | 31 % | 10 % |
+| package_manager | 0 % | 20 % | 18 % | 0 % | 0 % |
+| required_tests | 25 % | 27 % | 40 % | 75 % | 42 % |
 
-Claude Code má najnižšie rates pri commit formáte, package manageri a testoch; pri changelogu je najlepší Codex (15 %), Claude Code tam má len 17 PR v 5 repo. Devin a Cursor majú najvyššie rates. Google Jules sme vynechali, lebo mal len 1 až 14 PR. Devin má navyše dáta len zo 4 až 7 repo, takže jeho čísla treba brať opatrne.
+Claude Code má najnižšie rates pri commit formáte, package manageri a testoch; pri changelogu je najlepší Codex (1 %, 144 PR). Changelog pri Claude Code (10 PR v 2 repo), Cursore (13 PR) a Devinovi (1 PR) stojí na pár PR. Devin má pri testoch len 13 PR v 2 repo. Google Jules sme vynechali, lebo mal len 1 až 15 PR.
 
 ## RQ2: Dodržiavajú agenti pravidlo lepšie, keď je zapísané?
 
@@ -179,32 +294,32 @@ V tom istom repo porovnávame agent PR pred pridaním pravidla a po ňom. Repo m
 
 | Pravidlo | Repo | Medián bez pravidla | Medián s pravidlom | Zlepšené / horšie / bez zmeny | Wilcoxon p |
 |---|---:|---:|---:|---|---:|
-| commit_format | 16 | 28.2 % | 3.7 % | 9 / 5 / 2 | 0.096 |
-| required_tests | 11 | 33.3 % | 12.5 % | 6 / 2 / 3 | 0.109 |
-| package_manager | 7 | 0 % | 0 % | 3 / 1 / 3 | 0.625 |
+| commit_format | 17 | 23.8 % | 4.5 % | 10 / 5 / 2 | 0.047 |
+| required_tests | 11 | 55.6 % | 26.7 % | 8 / 1 / 2 | 0.012 |
+| package_manager | 5 | 0 % | 0 % | 2 / 1 / 2 | 0.750 |
 
 ### Regresia (conditional logit, v rámci repo)
 
 | Pravidlo | PR | Odds ratio | 95 % CI | p |
 |---|---:|---:|---|---:|
-| commit_format | 1 044 | 0.32 | 0.20–0.49 | <0.001 |
-| required_tests | 399 | 0.68 | 0.35–1.33 | 0.26 |
-| package_manager | 117 | 0.40 | 0.04–4.57 | 0.46 |
+| commit_format | 1 079 | 0.35 | 0.23–0.53 | <0.001 |
+| required_tests | 376 | 0.45 | 0.24–0.84 | 0.012 |
+| package_manager | 69 | 0.70 | 0.05–9.12 | 0.78 |
 
-Keď je pravidlo zapísané, šanca porušenia commit formátu klesne asi o 68 %. Pri testoch ide odhad tým istým smerom (−32 %), ale po oprave checkera už nie je štatisticky významný: zostalo len 11 repo a 399 PR (predtým 16 repo, OR 0.46, p = 0.001 – tento efekt bol z veľkej časti spôsobený falošnými porušeniami). Pri package manageri merateľný efekt nevidíme. Agenti ho dodržiavajú aj bez pravidla, pretože napodobňujú lockfile, ktorý už v repe je.
+Keď je pravidlo zapísané, šanca porušenia commit formátu klesne asi o 65 %, pri testoch asi o 55 %. Testový výsledok však stojí na checkeri s najslabšou validáciou (precision porušení 36 % v P1). Obe strany porovnania kontroluje ten istý checker v tých istých repo, takže sa chyby čiastočne vyrušia, ale nie isto úplne. Pri package manageri merateľný efekt nevidíme. Agenti ho dodržiavajú aj bez pravidla, pretože napodobňujú lockfile, ktorý už v repe je.
 
 ### Kontrola s ľuďmi (len commit_format, len PR title, difference-in-differences)
 
-Ľudské PR sú z AIDev v3. Je ich iba 151 v 5 zo 16 repo, takže tento výsledok je len predbežný a treba ho overiť na väčšej vzorke.
+Ľudské PR sú z AIDev v3, bez botov. Je ich iba 107 v 5 zo 17 repo, takže tento výsledok je len predbežný.
 
 | | bez pravidla | s pravidlom |
 |---|---:|---:|
-| agent | 41 % (392) | 15 % (652) |
-| human | 3 % (107) | 16 % (44) |
+| agent | 41 % (412) | 16 % (667) |
+| human | 4 % (73) | 21 % (34) |
 
-DiD interakcia `rule_active × agent` vyšla OR 0.067 (CI 0.014–0.324, p = 0.001). Agenti sa zlepšili výrazne viac ako ľudia, ktorí sa skôr zhoršili. Pokles teda nevysvetlí len to, že sa zmenil celý projekt.
+DiD interakcia `rule_active × agent` vyšla OR 0.079 (CI 0.015–0.41, p = 0.002). Agenti sa zlepšili výrazne viac ako ľudia, ktorí sa skôr zhoršili. Pokles teda nevysvetlí len to, že sa zmenil celý projekt.
 
-Pri commit formáte máme dobrý dôkaz, že agenti na zapísané pravidlo reagujú. Pri testoch je efekt naznačený, ale nepreukázaný. Pri package manageri nie: pravidlo je pre agentov zbytočné, lebo to robia správne aj bez neho.
+Pri commit formáte máme dobrý dôkaz, že agenti na zapísané pravidlo reagujú. Pri testoch je efekt štatisticky významný, ale s výhradou k presnosti checkera. Pri package manageri nie: pravidlo je pre agentov zbytočné, lebo to robia správne aj bez neho.
 
 ## RQ3: Čo sa stane s PR, ktoré porušia pravidlo?
 
@@ -216,80 +331,137 @@ Copilot, Devin, Cursor a Jules commitujú pod vlastným bot účtom. Ich commity
 
 | Pravidlo | Nástroje | Rejected | Fixed, potom merged | Merged as is | Open | PR |
 |---|---|---:|---:|---:|---:|---:|
-| changelog | bot (Copilot/Devin/Cursor) | 30 % | 8 % | 30 % | 32 % | 199 |
-| changelog | Claude Code/Codex | 33 % | – | 47 % | 20 % | 15 |
-| commit_format | bot | 48 % | 8 % | 29 % | 14 % | 250 |
-| commit_format | Claude Code/Codex | 49 % | – | 51 % | 0 % | 39 |
-| required_tests | bot | 31 % | 11 % | 42 % | 16 % | 235 |
-| required_tests | Claude Code/Codex | 25 % | – | 66 % | 8 % | 59 |
-| package_manager | všetky | 50 % | 0 % | 35 % | 13 % | 23 |
+| changelog | bot (Copilot/Devin/Cursor) | 31 % | 5 % | 27 % | 36 % | 74 |
+| changelog | Claude Code/Codex | 22 % | – | 67 % | 11 % | 9 |
+| commit_format | bot | 56 % | 7 % | 26 % | 11 % | 277 |
+| commit_format | Claude Code/Codex | 45 % | – | 55 % | 0 % | 31 |
+| required_tests | bot | 36 % | 2 % | 43 % | 19 % | 166 |
+| required_tests | Claude Code/Codex | 23 % | – | 70 % | 6 % | 47 |
+| package_manager | bot | 64 % | 0 % | 29 % | 7 % | 14 |
 
-Človek opraví porušenie pred merge len v 8 až 11 % prípadov. Oveľa častejšie sa PR buď zamietne, alebo sa zmerguje aj s porušením.
+Človek opraví porušenie pred merge najviac v 7 % prípadov. Oveľa častejšie sa PR buď zamietne, alebo sa zmerguje aj s porušením.
 
 ### Mergujú sa porušujúce PR menej? (iba zatvorené PR, conditional logit v rámci repo)
 
 | Pravidlo | PR | Repo | Merge rate complied | Merge rate violated | Odds ratio | 95 % CI | p |
 |---|---:|---:|---:|---:|---:|---|---:|
-| commit_format | 1 848 | 135 | 79 % | 45 % | 0.19 | 0.13–0.28 | <0.001 |
-| changelog | 410 | 28 | 90 % | 56 % | 0.34 | 0.15–0.76 | 0.009 |
-| required_tests | 803 | 110 | 75 % | 65 % | 0.90 | 0.55–1.47 | 0.67 |
-| package_manager | 152 | 46 | 65 % | 40 % | 0.15 | 0.02–1.42 | 0.10 |
+| commit_format | 1 859 | 138 | 79 % | 40 % | 0.16 | 0.11–0.24 | <0.001 |
+| changelog | 267 | 19 | 89 % | 55 % | 0.45 | 0.16–1.27 | 0.13 |
+| required_tests | 651 | 101 | 75 % | 60 % | 0.64 | 0.36–1.14 | 0.13 |
+| package_manager | 114 | 34 | 56 % | 31 % | – | – | 0.81 |
 
-PR, ktoré porušia commit formát alebo changelog, sa zmergujú výrazne menej často. Chýbajúce testy na merge vplyv nemajú. Ide však o koreláciu: PR s nekonvenčným názvom môžu byť horšie aj inak, napríklad nedokončené. Prázdne PR, v ktorých agent nezmenil žiadny súbor, to nevysvetľujú, lebo medzi porušeniami je ich len 8.
+PR, ktoré porušia commit formát, sa zmergujú výrazne menej často. Pri changelogu a testoch ide odhad tým istým smerom, ale nie je štatisticky významný. Ide o koreláciu: PR s nekonvenčným názvom môžu byť horšie aj inak, napríklad nedokončené.
 
 ### Všimnú si to reviewri? (podiel porušujúcich PR, kde človek spomenul pravidlo)
 
 | Pravidlo | Má ľudský feedback | Človek spomenul pravidlo | Bot spomenul |
 |---|---:|---:|---:|
-| changelog | 59 % | 3 % | 3 % |
+| changelog | 60 % | 0 % | 7 % |
 | commit_format | 35 % | 2 % | 8 % |
-| required_tests | 47 % | 3 % | 7 % |
-| package_manager | 35 % | 20 % (4 PR) | 35 % |
+| required_tests | 45 % | 2 % | 7 % |
+| package_manager | 31 % | 8 % (1 z 13 PR) | 38 % |
 
-Feedback sú reviews, bežné komentáre a inline komentáre ku kódu od účtov s `user_type == User`. Nerátame autora PR ani samotného agenta. Či komentár spomína pravidlo, zisťujeme keyword regexom, ktorý je dosť hrubý. Z vypísaných ukážok sedí pri testoch asi 6 z 9, pri commit formáte väčšina a pri package manageri asi 3 zo 6.
+Feedback sú reviews, bežné komentáre a inline komentáre ku kódu od účtov s `user_type == User`. Nerátame autora PR ani samotného agenta. Či komentár spomína pravidlo, zisťujeme keyword regexom, ktorý je dosť hrubý.
 
-Ľudia porušenie v review takmer nikdy nespomenú (2 až 3 % PR). Pri commit formáte a changelogu sa porušenie aj tak prejaví nižšou mierou merge, chýbajúce testy však prechádzajú bez rozdielu. Keď už sa porušujúci PR zmerguje, väčšinou aj s porušením. Opravu človekom vidíme len v 8 až 11 % prípadov.
+Ľudia porušenie v review takmer nikdy nespomenú (0 až 2 % PR). Pri commit formáte sa porušenie aj tak prejaví nižšou mierou merge. Keď už sa porušujúci PR zmerguje, väčšinou aj s porušením.
 
-## Validácia (ručná kontrola)
+## Validácia
+
+Všetko je v `validation/`: pravidlá labelovania v `CODEBOOK.md`, prompty a záznam o modeloch v `LLM_ANNOTATION.md`, celý výstup skórovania v `score.txt`.
+
+### Ako vznikli labely
+
+Validácia je robená s pomocou AI a tak ju aj uvádzame:
+
+1. Každý riadok naslepo označili dva modely: A = Gemini, B = Claude (Opus 5.5), každý v novom chate len s codebookom a svojím hárkom. Ani jeden nevidel odpovede druhého ani rozhodnutie programu (`*_key.csv`). Autor skontroloval každý výstup oboch modelov, takže A a B majú spoločného ľudského recenzenta a ich zhoda nie je zhodou dvoch nezávislých anotátorov.
+2. Sporné riadky a náhodnú vzorku zhodných rozhodol autor (`*_human.csv`). Ako pomôcku si ich najprv nechal predoznačiť Claudom, potom každý PR prešiel a opravil, čo považoval za zlé. Tento krok preto nie je nezávislý od modelu B a nenazývame ho ľudskou validáciou.
+3. Preto uvádzame aj rozsah: výsledok, keď všetky spory vyhrá A, a keď vyhrá B.
+
+Vzorka je stratifikovaná podľa labelu programu (na pravidlo a obdobie 15 `violated`, 10 `complied`, 10 `not_applicable`), preto recall a opravené miery vážime veľkosťou každej skupiny v celých dátach. PR z predchádzajúcich vzoriek sme vynechali, takže kolo 2 je nezávislé od opráv, ktoré meria.
+
+### Kolo 1 (pred opravami, `validation/round1/`)
+
+Rovnaký postup na staršej vzorke našiel chyby, ktoré sme potom opravili: kroky release a iných postupov čítané ako pravidlá, zmazané context files stále brané ako platné (GHAgentFiles pri zmazaní uvádza cestu len v `previous_file_path`), review boty (Cursor Bugbot, Devin Review) brané ako agenti a Codex rozpoznaný len podľa vetvy `codex/`. Precision porušení bola vtedy: testy 29 % (P1) a 64 % (P2), changelog 33 % a 21 %, commit format 100 %.
+
+### Kolo 2 (po opravách)
+
+Modely sa zhodli na 92 % zo 184 riadkov checkera (Cohenova kappa 0.88) a na 99 % zo 130 riadkov detekcie (kappa 0.99). Na 30 náhodných riadkoch, kde sa zhodli, sa autor zhodol s nimi v 29.
+
+| Obdobie | Pravidlo | Precision „violated“ | Opravená miera (miera programu) | Opravená miera, spory pre A / pre B |
+|---|---|---|---|---|
+| P1 | commit_format | 15/15 (80–100 %) | 13 % (13 %) | 13 % / 13 % |
+| P1 | changelog | 9/14 = 64 % (39–84 %) | 13 % (26 %) | 24 % / 15 % |
+| P1 | required_tests | 5/14 = 36 % (16–61 %) | 23 % (26 %) | 28 % / 7 % |
+| P2 | commit_format | 15/15 (80–100 %) | 2 % (2 %) | 2 % / 2 % |
+| P2 | changelog | 7/9 = 78 % (45–94 %) | 26 % (35 %) | 26 % / 22 % |
+| P2 | required_tests | 9/15 = 60 % (36–80 %) | 30 % (39 %) | 30 % / 32 % |
+
+Zátvorky pri precision sú 95 % Wilsonove intervaly. P2 changelog má len 9 riadkov, lebo P2 porušení changelogu je spolu len 14 a 5 bolo v kole 1.
+
+Kde sa program mýli:
+- **Testy priamo v zdrojovom súbore.** Rust má unit testy v tom istom súbore (`#[cfg(test)]`), niektoré repo pomenúvajú testy `test-foo.ts`. Program pozerá len na názvy súborov, takže to vyhodnotí ako chýbajúce testy. To vysvetľuje väčšinu zlých porušení testov v P1 (oxc, moosestack).
+- **PR, ktoré menia len CI, release automatizáciu alebo závislosti.** Program na ne použije „každá zmena musí mať testy“, anotátori ich berú ako `not_applicable`.
+- **Pravidlo pre jednu časť repo.** Napr. oxc „Add tests for new features“ je v sekcii „Parser Changes“ a na CLI prepínač sa nevzťahuje.
+- **Prehliadnuté porušenia.** Jeden P1 testový PR zo skupiny `not_applicable` bol skutočné porušenie. Tá skupina je veľká (asi 1 500 P1 párov), takže tento jediný riadok hýbe opravenou P1 mierou testov medzi 7 % a 28 %. Toto číslo je veľmi neisté.
+
+Checkery sme po kole 2 nemenili. Čísla sú teda nezávislý odhad presnosti presne toho kódu, ktorý vyrobil výsledky RQ1–RQ4.
+
+### Detekcia agentov (P2)
+
+Každý PR, ktorý program priradil nástroju, je naozaj od toho nástroja: 99 z 99 rozhodnutých (20 na nástroj, 1 Cursor nejasný). Z 27 PR, ktoré program považuje za ľudské, je 19 ľudských a 8 nesie stopu agenta, väčšinou commity spoluautorované Claude Code, Codexom alebo Copilotom. Ľudská kontrolná skupina v P2 teda obsahuje aj PR s pomocou AI.
+
+### Staršie kontroly
 
 **Package manager, všetkých 23 porušení** (`package_manager_violations.csv`, overené cez git históriu PR): 19 správnych, 3 nesprávne, 1 nejasné → **precision 86 %** (19/22).
 - Chyby: lockfile v npm podprojekte, ktorý npm používa legitímne (typespec); lockfile prišiel z merge `main`, nie od agenta (azure-sdk-for-js); PR mal za úlohu migráciu Yarn→pnpm (democracy-client).
-- V 8 z 19 správnych prípadov agent (alebo človek) lockfile neskôr zmazal, takže vo finálnom diffe nie je. Porušenie prvej verzie od agenta je však reálne.
 
-**Náhodná vzorka 100 párov** (`validation_sample.csv`, seed 0; pre commit format, tests a changelog po 20 `violated` + 10 `complied`, plus 10 `complied` pre package manager):
+`validation_sample.csv`, `validation_sample_v2.csv` a `validation_sample_p2.csv` sú prvé kontroly, ktorých labely navrhol Claude. Viedli k pravidlám rozsahu v časti o pravidlách (napr. „testy pre nové funkcie“ sa nevzťahujú na bugfix, kroky release nie sú pravidlo). Boli labelované proti starším checkerom a nechávame ich len pre záznam.
 
-| Pravidlo | Detekcia pravidla správna | `violated` správne | `complied` správne |
-|---|---|---|---|
-| commit_format | 30/30 | 19/20 | 10/10 |
-| required_tests | 26/30 | 6/19 (+1 nejasné) | 9/10 |
-| changelog | 22/30 | 7/19 (+1 nejasné) | 10/10 |
-| package_manager | 9/10 | – | 10/10 |
+## RQ4: Zmenilo sa dodržiavanie pravidiel medzi 2025 a 2026?
 
-Hlavné zistenie: **violation rates pre required_tests a changelog sú výrazne nadhodnotené** (precision porušení ~30–35 %). Dôvody:
-- Pravidlo má rozsah, ktorý checker ignoruje: „testy pre *nové funkcie*“ (PR je bugfix/refactor/docstring), „changelog pre *významné* zmeny“, „len keď sa mení súbor X“.
-- Regex chytí riadky, ktoré nie sú per-PR pravidlo: kroky release procesu („Publish a New Release → Update CHANGELOG.md“), podmienky („if the user asks…“), umiestnenie testov („write test in same directory with `.spec.tsx`“), pravidlá len pre iný jazyk („unit tests for new Python functions“ pri TS PR).
-- Changelog v README.md (ioBroker) checker nevidí.
-- Commit format: jediná chyba je emoji conventional commits (`🐛 fix:`), ktoré regex odmietne.
+P1 = labelované AIDev PR z 36 core repo, ktoré majú labelované P2 PR. Core repo je 50 P1 repo s najviac labelovanými PR (zoznam v `data/p2/core_repos.txt`). P2 = agent PR z tých istých repo, január až jún 2026, pod niektorým z našich 4 pravidiel, náhodne najviac 300 na repo (3 998 PR, 2 bez detailov). Rovnaké regexy, checkery aj sťahovanie súborov z GitHubu. Všetkých 5 nástrojov je v oboch obdobiach.
 
-Tabuľka vyššie platí pre **pôvodné** checkery.
+Porovnávame v rámci repo: pár (pravidlo, repo) musí mať aspoň 3 labelované PR v každom období. Wilcoxon na párových repo rates a conditional logit zoskupený podľa (repo, pravidlo), ako v RQ2.
 
-### Po oprave checkerov
+| Pravidlo | Repo (párové) | Repo-avg P1 → P2 | Zlepšené / horšie / bez zmeny | Odds ratio P2 vs P1 | p |
+|---|---:|---|---|---:|---:|
+| commit_format | 22 | 15 % → 4 % | 20 / 2 / 0 | 0.14 (0.10–0.21) | < 0.001 |
+| required_tests | 14 | 36 % → 44 % | 6 / 8 / 0 | 1.11 (0.81–1.52) | 0.51 |
+| required_tests, rovnaký text pravidla | 13 | | | 0.73 (0.52–1.02) | 0.06 |
+| package_manager | 4 | 6 % → 0 % | 1 / 0 / 3 | – | – |
+| changelog | 1 | 82 % → 34 % (azure-sdk-for-java) | 1 / 0 / 0 | 0.12 (0.03–0.42) | 0.001 |
+| všetky pravidlá | 32 | | | 0.41 (0.32–0.51) | < 0.001 |
 
-Checkery pre tests a changelog sme sprísnili podľa zistení vyššie (pravidlá v `README.md` §2). Všetky čísla RQ1–RQ3 v tomto dokumente sú už s novými checkermi.
+Cez všetky pravidlá spolu porušujú agenti v 2026 menej (OR 0.41). **Je to však celé formát názvu**, ktorý tvorí tri štvrtiny párov. Bez neho je OR 0.93 (0.69–1.25, p = 0.62), s nástrojom ako kontrolou 1.33 (0.94–1.88). S formátom názvu posunie kontrola nástroja OR z 0.41 na 0.62 (0.48–0.81): časť poklesu je iný mix nástrojov (Claude Code zo 151 na 4 233 labelovaných PR v týchto repo).
 
-Overenie na **novej** vzorke 15 + 15 porušení (`validation_sample_v2.csv`, seed 1, žiadny PR z prvej vzorky):
+**Commit format** sa zlepšil najviac, v 20 z 22 repo. Lenže ľudia v tých istých repo tiež: nekonvenčné tituly 20 % → 3 %, agenti 28 % → 7 %. DiD interakcia 1.48 (0.64–3.43, p = 0.36). Zlepšenie je teda aspoň čiastočne trend celého projektu, nie lepšie čítanie pravidla. Opiera sa to však len o 50 ľudských P1 PR v 8 repo. Asi 8 z 27 „ľudských“ P2 PR má commity spoluautorované AI, ale zlepšenie ľudí to nevysvetlí: aj keby všetky mali dokonalý názov, ostatní ľudia by formát porušili najviac v asi 4 % PR (3 % / 0.7), stále ďaleko pod 20 % z 2025.
 
-| Pravidlo | `violated` správne – checker v1 | `violated` správne – finálny checker |
-|---|---|---|
-| required_tests | 8/13 (62 %), 2 nejasné | 8/10 (80 %) |
-| changelog | 10/14 (71 %), 1 nejasné | 10/12 (83 %) |
+**Required tests** sa jasne nezmenil (OR 1.11, nevýznamné). Keď oba obdobia kontrolujeme proti tomu istému textu (posledná P1 verzia pravidla v repe), OR je 0.73 (p = 0.06). Výnimkou je Copilot, ktorý sa naozaj zhoršil: OR 2.10 (1.23–3.59) aj pri rovnakom texte, repo-avg 36 % → 59 %. Ostatné nástroje spolu sa zlepšili (0.38, 0.22–0.67). Kontrola testov je však najmenej presná: skutočných je asi 60 % porušení v 2026 a 36 % v 2025.
 
-Checker v1 = po prvom kole opráv (podľa prvej vzorky); na novej vzorke sme našli ešte 3 všeobecné chyby (test súbory `Foo_Tests.cs` / `Foo.UnitTests/`, odkazy na `/changelog/` stránky, PR „Document …“) a opravili ich. Čísla 80 % / 83 % sú preto mierne optimistické, nestranný odhad by chcel ďalšiu novú vzorku. Na prvej vzorke finálny checker: tests 5/6, changelog 5/6 správnych porušení; commit_format 19/19 (emoji chyba opravená).
+### Podľa nástroja (všetky pravidlá, každý nástroj sám so sebou v tých istých repo)
+
+| Nástroj | PR | Repo | Odds ratio P2 vs P1 | 95 % CI |
+|---|---:|---:|---:|---|
+| Cursor | 313 | 8 | 0.20 | 0.08–0.50 |
+| Codex | 316 | 6 | 0.24 | 0.10–0.61 |
+| Claude Code | 1 963 | 12 | 0.49 | 0.20–1.19 |
+| Copilot | 1 484 | 24 | 1.16 | 0.84–1.61 |
+| Devin | 22 | 1 | – | – |
+
+Cursor a Codex sa jasne zlepšili. Claude Code bol najlepší už v 2025 a ide tým istým smerom, ale nevýznamne. Copilot sa celkovo nezmenil: zlepšil sa pri commit formáte (0.33) a changelogu (0.11), zhoršil pri testoch (4.29 s aktuálnym textom pravidla). Devin má na porovnanie príliš málo PR.
+
+Package manager je v oboch obdobiach takmer bez porušení. Changelog má len 1 repo s PR v oboch obdobiach, záver z neho nerobíme.
+
+### Zmenili sa samotné context files?
+
+V core repo medián stúpol z 1 súboru a 161 riadkov (2025-08-01) na 3 súbory a 325 riadkov (2026-07-01). Pravidlo commit formátu uvádza 24 repo namiesto 17, testy 19 namiesto 14. Pravidlá sa odstraňovali zriedka (najviac package manager, 4 repo).
 
 ## Čo ešte chýba a limity
 
-- Validácia je na malej vzorke (100 + 23 párov) a labely navrhol Claude; treba ich prejsť človekom (ideálne dvaja anotátori kvôli inter-rater agreement).
+- Validácia je robená s pomocou AI (dva modely naslepo, spory rozhodol autor s predoznačením od Clauda). Vzorky sú malé (9 až 15 porušení na pravidlo a obdobie), intervaly sú široké.
+- Checkery pozerajú na názvy súborov a titulky, nie na obsah zmien. Testy v zdrojovom súbore (Rust) nevidia.
 - Effective rule set určujeme podľa dátumu, nie podľa base SHA.
-- Kontrola s ľuďmi v RQ2 má málo dát (151 PR, 5 repo).
+- Kontrola s ľuďmi v RQ2 má málo dát (107 PR, 5 repo). Ľudská skupina v P2 obsahuje aj PR s commitmi spoluautorovanými AI.
 - RQ3: opravu človekom vidíme len pri bot nástrojoch. PR title je finálny, takže premenovanie nevidíme. Precision mention regexov nie je zmeraná.
-- RQ4 a P2 (2026) zatiaľ nie sú urobené.
+- PR, ktoré majú ako jedinú stopu agenta vetvu `codex/`, vynechávame z oboch skupín. V core repo v januári až júni 2026 ich je 0, takže to nič nemení.
+- RQ4: P1 nástroje sú z AIDev, P2 z našej detekcie (overenej vo validácii). P2 je vzorka max. 300 PR na repo a len 36 core repo. Verzie modelov nevidíme.

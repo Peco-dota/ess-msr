@@ -1,0 +1,54 @@
+detection: A (Gemini) vs B (Claude) agree on 97% of 130 rows, kappa 0.96
+  still disputed (excluded below): 4 rows
+
+Program label (rows) vs consensus label (columns):
+truth         Claude_Code  Copilot  Cursor  Devin  OpenAI_Codex  human  unclear
+agent                                                                          
+Claude_Code            19        0       0      0             0      0        1
+Copilot                 0       20       0      0             0      0        0
+Cursor                  1        0       4      0             0     15        0
+Devin                   0        0       0     17             0      2        0
+OpenAI_Codex            0        0       0      0             1      0       18
+human                   2        4       0      1             1     19        1
+
+Precision per program label (unclear rows left out):
+              sum  count  mean
+agent                         
+Claude_Code    19     19  1.00
+Copilot        20     20  1.00
+Cursor          4     20  0.20
+Devin          17     19  0.89
+OpenAI_Codex    1      1  1.00
+human          19     27  0.70
+
+checker: A (Gemini) vs B (Claude) agree on 97% of 190 rows, kappa 0.95
+  still disputed (excluded below): 6 rows
+
+Program label (rows) vs consensus label (columns):
+truth                                 complied  not_applicable  violated
+period rule           label                                             
+P1     changelog      complied               8               0         2
+                      not_applicable         6               2         1
+                      violated               0              10         5
+       commit_format  complied              10               0         0
+                      violated               0               0        15
+       required_tests complied               7               1         1
+                      not_applicable         2               7         0
+                      violated               3               7         4
+P2     changelog      complied               2               8         0
+                      not_applicable         2               8         0
+                      violated               0              11         3
+       commit_format  complied              10               0         0
+                      violated               0               0        15
+       required_tests complied               8               2         0
+                      not_applicable         4               6         0
+                      violated               2               3         9
+
+Checker accuracy (recall and corrected rate weighted by population):
+period           rule               precision recall rate_program rate_corrected
+    P1      changelog    5/15 = 33% (15%-58%)    33%          33%            24%
+    P1  commit_format 15/15 = 100% (80%-100%)   100%          12%            12%
+    P1 required_tests    4/14 = 29% (12%-55%)    45%          24%            14%
+    P2      changelog     3/14 = 21% (8%-48%)   100%          21%            15%
+    P2  commit_format 15/15 = 100% (80%-100%)   100%           2%             2%
+    P2 required_tests    9/14 = 64% (39%-84%)   100%          35%            14%

@@ -1,0 +1,415 @@
+row_id,period,rule,html_url,title,rule_sentences,commit_messages,changed_files,rule_ok,hand_label,note
+c017,P1,commit_format,https://github.com/Comfy-Org/ComfyUI_frontend/pull/5305,[bugfix] Fix lint-and-format workflow detached HEAD issue,"- Commits: Prefer Conventional Commits (e.g., `feat(ui): add sidebar`), `refactor(litegraph): …`. Use `[skip ci]` for locale-only updates when appropriate.","[bugfix] Fix lint-and-format workflow detached HEAD issue
+[test] Intentionally break formatting to test CI/CD auto-fix
+[auto-fix] Apply ESLint and Prettier fixes
+Merge branch 'main' into sno-fix-lint-and-format",.github/workflows/lint-and-format.yaml,yes,violated,"[bugfix]/[test] prefixes, no type: form"
+c159,P1,changelog,https://github.com/Azure/azure-mcp/pull/932,Update contributing.md and PR template to suggest submitting one tool per PR,- Update CHANGELOG.md with your changes,"Initial plan
+Add one tool per PR guidance to contributing docs and PR template
+Update CONTRIBUTING.md
+Simplify workflow steps in CONTRIBUTING.md per review feedback",".github/PULL_REQUEST_TEMPLATE.md
+CONTRIBUTING.md",yes,not_applicable,
+c085,P2,required_tests,https://github.com/oxc-project/oxc/pull/20079,"feat(oxlint,oxfmt): add `--config-dir` flag",4. Add tests for new features,"feat(oxlint,oxfmt): add `--config-dir` flag for decoupling config fil…
+[autofix.ci] apply automated fixes","apps/oxfmt/src/cli/command.rs
+apps/oxfmt/src/cli/format.rs
+apps/oxfmt/src/core/config.rs
+apps/oxfmt/src/lsp/options.rs
+apps/oxfmt/src/lsp/server_formatter.rs
+apps/oxfmt/src/stdin/mod.rs
+apps/oxlint/src/command/lint.rs
+apps/oxlint/src/config_loader.rs
+apps/oxlint/src/lint.rs
+apps/oxlint/src/lsp/options.rs
+apps/oxlint/src/lsp/server_linter.rs",no,,oxc rule is for parser changes; this is a CLI flag
+c100,P1,changelog,https://github.com/Azure/azure-sdk-for-go/pull/25057,[azidentity] Implement support for custom token endpoint mode in WorkloadIdentityCredential with CA data support,"4. Update the CHANGELOG describing the features, bug fixes, or breaking changes in this client.","Initial plan
+Implement workload identity binding mode support
+Address code review feedback: improve path checking, parse URL during…
+Validate CA file and certificate during credential construction, fix …
+Address code review feedback: remove host checks, early return, extra…
+refactor: push down the CA loading logic to ib transport object
+Add comprehensive unit tests for WorkloadIdentityCredential identity …
+Address code review feedback: check errors, use 0600 permissions, add…
+fix: fallback to http.DefaultClient
+fix: replace path
+Address review comments: rename to customTokenEndpoint, simplify logi…
+Simplify custom token endpoint transport implementation
+Error out when CA file is empty in custom token endpoint transport
+Address code review feedback: add CA data support, improve validation…
+refactor: extract CA loading logic to separate method
+Simplify CA data validation by consolidating empty checks
+refactor: simplify custom token endpoint transport setup flow
+Add comprehensive unit tests for custom token endpoint functionality
+fix: allow skipping CA overrides
+fix: error out on unexpected user / query / fragment settings","sdk/azidentity/internal/customtokenproxy/policy.go
+sdk/azidentity/internal/customtokenproxy/policy_test.go
+sdk/azidentity/workload_identity.go
+sdk/azidentity/workload_identity_test.go",no,,"TypeSpec client regen steps, not for azidentity"
+c081,P2,changelog,https://github.com/Azure/azure-sdk-for-java/pull/48772,Fix cspell error in find-package-skill SKILL.md,- Update CHANGELOG.md with your changes,"Fix cspell error: replace 'Dedup' with 'Deduplication' in search skil…
+Fix cspell error: replace 'Dedup' with 'Deduplication' in search skil…",".github/skills/find-package-skill/SKILL.md
+sdk/search/azure-search-documents/.github/skills/search-documents/SKILL.md
+sdk/search/azure-search-documents/.github/skills/search-documents/references/architecture.md
+sdk/search/azure-search-documents/.github/skills/search-documents/references/customizations.md",yes,not_applicable,
+c095,P2,required_tests,https://github.com/celestiaorg/celestia-app/pull/7183,"fix(valaddr,fibre): require host:port form for fibre provider hosts",- **Always write tests before implementation** - Tests should define behavior and guide development,"fix(valaddr,fibre): require host:port form for fibre provider hosts
+test: use host:port form in TestFibreProviderTxAndQuery","app/test/std_sdk_fibre_test.go
+fibre/internal/grpc/host_registry.go
+fibre/internal/grpc/host_registry_test.go
+tools/talis/fibre_setup.go
+x/valaddr/keeper/msg_server_test.go
+x/valaddr/types/msg.go",yes,complied,
+c071,P2,commit_format,https://github.com/TracecatHQ/tracecat/pull/2407,fix(registry): support enterprise SSH users in git URLs,"- Always use a conventional commit prefix (feat, refactor, fix, docs, chore, etc.) ||| - PR titles *MUST* also follow conventional commits format (e.g., `feat(agent): add streaming support`, `fix(api): handle null workspace ID`). Keep the title under 72 characters.",fix(registry): support enterprise SSH users in git URLs,"frontend/src/components/admin/platform-registry-settings.tsx
+frontend/src/components/organization/org-settings-custom-registry.tsx
+frontend/src/components/settings/workspace-sync-settings.tsx
+frontend/src/lib/git.ts
+frontend/tests/git.test.ts
+frontend/tests/org-settings-custom-registry-form.test.ts
+frontend/tests/org-workspace-settings-form.test.ts
+tests/unit/test_git.py
+tests/unit/test_organization_settings.py
+tests/unit/test_registry.py
+tests/unit/test_repositories.py
+tests/unit/test_workspace_service.py
+tracecat/git/constants.py
+tracecat/git/types.py
+tracecat/git/utils.py
+tracecat/registry/repositories/schemas.py
+tracecat/settings/schemas.py
+tracecat/workspaces/schemas.py",yes,complied,
+c118,P2,changelog,https://github.com/Azure/azure-sdk-for-java/pull/47966,Remove System.exit(1) from async samples,- Update CHANGELOG.md with your changes,"Initial plan
+Remove System.exit(1) from async samples","sdk/contentunderstanding/azure-ai-contentunderstanding/src/samples/java/com/azure/ai/contentunderstanding/samples/Sample06_GetAnalyzerAsync.java
+sdk/contentunderstanding/azure-ai-contentunderstanding/src/samples/java/com/azure/ai/contentunderstanding/samples/Sample15_GrantCopyAuthAsync.java
+sdk/contentunderstanding/azure-ai-contentunderstanding/src/samples/java/com/azure/ai/contentunderstanding/samples/Sample16_CreateAnalyzerWithLabelsAsync.java",yes,not_applicable,
+c055,P1,required_tests,https://github.com/pwa-builder/PWABuilder/pull/5122,Add accessible names to manifest-info-card and sw-info-card components,- Always include test cases for critical paths of the application.,"Initial plan
+Initial plan: Add accessible names to manifest-info-card and sw-info-…
+Add aria-label to dropdown elements for accessibility
+Merge branch 'main' into copilot/add-accessibility-names-to-cards
+Fixes accessibility issues
+Merge branch 'main' into copilot/add-accessibility-names-to-cards","apps/pwabuilder/Frontend/src/script/components/manifest-info-card.ts
+apps/pwabuilder/Frontend/src/script/components/sw-info-card.ts
+apps/pwabuilder/Frontend/src/script/pages/app-report.ts
+apps/pwabuilder/Views/Shared/_Layout.cshtml",yes,not_applicable,
+c145,P1,changelog,https://github.com/MetaMask/metamask-mobile/pull/20552,chore: hide network selectors in empty state for homepage tabs,- ✅ DO: Update documentation and changelog entries,"chore: hiding network selectors in empty tabs
+chore: fixing tests
+chore: updates","app/components/UI/CollectibleContracts/index.js
+app/components/UI/CollectibleContracts/index.test.tsx
+app/components/UI/CollectiblesEmptyState/CollectiblesEmptyState.test.tsx
+app/components/UI/CollectiblesEmptyState/CollectiblesEmptyState.tsx
+app/components/UI/DeFiPositions/DeFiPositionsList.test.tsx
+app/components/UI/DeFiPositions/DeFiPositionsList.tsx
+app/components/UI/Perps/Views/PerpsTabView/PerpsTabView.styles.ts
+app/components/UI/Perps/Views/PerpsTabView/PerpsTabView.test.tsx
+app/components/UI/Perps/Views/PerpsTabView/PerpsTabView.tsx
+app/components/UI/Perps/components/PerpsLoadingSkeleton/PerpsLoadingSkeleton.tsx",yes,unclear,PR body says CHANGELOG entry: null on a UI change
+c020,P1,required_tests,https://github.com/oxc-project/oxc/pull/14380,feat(napi/playground): call `with_private_member_mappings()` for private class member mangling,4. Add tests for new features,feat(napi/playground): call `with_private_member_mappings()` for priv…,"Cargo.lock
+crates/oxc_mangler/src/lib.rs
+crates/oxc_minifier/Cargo.toml
+crates/oxc_minifier/src/lib.rs
+napi/playground/src/lib.rs
+tasks/track_memory_allocations/allocs_minifier.snap",no,,oxc rule is for parser changes
+c104,P2,required_tests,https://github.com/NewFuture/DDNS/pull/638,feat(doc): add Alibaba Cloud ESA proxy script for GitHub releases with optimized EdgeKV beta support,4. Write comprehensive unit tests for all new functionality,"Initial plan
+feat(doc): add ESA proxy script for GitHub releases with intelligent …
+refactor(doc): update esa.js for Alibaba Cloud ESA compatibility and …
+refactor(doc): unify esa.js to single URL format /releases/{version}/…
+perf(doc): enable streaming for esa.js - return response immediately …
+Apply suggestions from code review
+refactor(doc): fix duplicate fetch and code duplication in esa.js
+fix(doc): use correct Alibaba Cloud ESA Cache API methods (cache.get/…
+refactor(doc): convert esa.js to ES module format with default export
+refactor(doc): simplify esa.js logic per Aliyun requirements - cache …
+refactor(doc): simplify esa.js - use EdgeKV for beta, direct return c…
+refactor(doc): optimize esa.js - use githubUrl cache key, 6h beta TTL…
+refactor(doc): optimize esa.js - simplify code and fix cache policy f…
+refactor(doc): remove isDynamic check for beta - treat as static afte…
+fix(doc): use HTTP protocol for ESA cache keys instead of HTTPS
+Change cache key for beta version retrieval
+docs(esa.js): clarify beta version cache behavior in comments",doc/esa.js,yes,violated,"new doc/esa.js script, no tests"
+c148,P1,changelog,https://github.com/Azure/azure-mcp/pull/791,Update command group descriptions to provide better tool descriptions when MCP server is running in namespace mode,- Update CHANGELOG.md with your changes,"Initial plan
+Update command group descriptions for better tool selection in namesp…","areas/aks/src/AzureMcp.Aks/AksSetup.cs
+areas/appconfig/src/AzureMcp.AppConfig/AppConfigSetup.cs
+areas/authorization/src/AzureMcp.Authorization/AuthorizationSetup.cs
+areas/azureisv/src/AzureMcp.AzureIsv/AzureIsvSetup.cs
+areas/bicepschema/src/AzureMcp.BicepSchema/BicepSchemaSetup.cs
+areas/extension/src/AzureMcp.Extension/ExtensionSetup.cs
+areas/grafana/src/AzureMcp.Grafana/GrafanaSetup.cs
+areas/kusto/src/AzureMcp.Kusto/KustoSetup.cs
+areas/loadtesting/src/AzureMcp.LoadTesting/LoadTestingSetup.cs
+areas/postgres/src/AzureMcp.Postgres/PostgresSetup.cs
+areas/redis/src/AzureMcp.Redis/RedisSetup.cs
+areas/search/src/AzureMcp.Search/SearchSetup.cs
+areas/servicebus/src/AzureMcp.ServiceBus/ServiceBusSetup.cs
+areas/sql/src/AzureMcp.Sql/SqlSetup.cs
+areas/workbooks/src/AzureMcp.Workbooks/WorkbooksSetup.cs",yes,violated,"tool descriptions changed, no CHANGELOG.md"
+c004,P1,changelog,https://github.com/MetaMask/metamask-mobile/pull/20659,chore: hide network selector in DeFi tab empty state,- ✅ DO: Update documentation and changelog entries,"chore: hiding network selector in defi tab in empty state
+chore: updating tests","app/components/UI/DeFiPositions/DeFiPositionsList.test.tsx
+app/components/UI/DeFiPositions/DeFiPositionsList.tsx",yes,complied,"entry in PR body (repo process), no file"
+c131,P2,required_tests,https://github.com/oxc-project/oxc/pull/20557,ci: remove unnecessary setup-node from test-big-endian job,4. Add tests for new features,ci: remove unnecessary setup-node from test-big-endian job,.github/workflows/ci.yml,no,,CI-only PR; oxc rule is for parser changes
+c079,P1,changelog,https://github.com/jdereg/json-io/pull/383,Fix enum aliasing test,- Update `changelog.md` with a bullet about your change.,Fix enum aliasing test,src/test/java/com/cedarsoftware/io/EnumAliasCoercionTest.java,yes,not_applicable,
+c005,P1,commit_format,https://github.com/cablehead/xs/pull/79,fix(nu): dedup clean paths,Use **conventional commit messages** for all commits and PR titles (e.g.,fix(nu): dedup clean targets and improve abort,src/main.rs,yes,complied,
+c062,P1,required_tests,https://github.com/dotnet/sdk/pull/50136,Implement global --config-file and --diagnostic-output-directory options for dotnet test MTP,- Large changes should always include test changes.,"Initial plan
+Implement global command-line options for dotnet test MTP: --config-f…
+Fix path transformation logic to use Path.GetFullPath for better hand…
+Remove timeout and test count options, keep only config-file and diag…
+Update resource string descriptions for config-file and diagnostic-ou…
+Addressing PR comments
+Update src/Cli/dotnet/Commands/Test/TestingPlatformOptions.cs","src/Cli/dotnet/Commands/CliCommandStrings.resx
+src/Cli/dotnet/Commands/Test/MSBuildUtility.cs
+src/Cli/dotnet/Commands/Test/Options.cs
+src/Cli/dotnet/Commands/Test/TestApplication.cs
+src/Cli/dotnet/Commands/Test/TestCommandParser.cs
+src/Cli/dotnet/Commands/Test/TestingPlatformOptions.cs
+src/Cli/dotnet/Commands/xlf/CliCommandStrings.cs.xlf
+src/Cli/dotnet/Commands/xlf/CliCommandStrings.de.xlf
+src/Cli/dotnet/Commands/xlf/CliCommandStrings.es.xlf
+src/Cli/dotnet/Commands/xlf/CliCommandStrings.fr.xlf
+src/Cli/dotnet/Commands/xlf/CliCommandStrings.it.xlf
+src/Cli/dotnet/Commands/xlf/CliCommandStrings.ja.xlf
+src/Cli/dotnet/Commands/xlf/CliCommandStrings.ko.xlf
+src/Cli/dotnet/Commands/xlf/CliCommandStrings.pl.xlf
+src/Cli/dotnet/Commands/xlf/CliCommandStrings.pt-BR.xlf
+src/Cli/dotnet/Commands/xlf/CliCommandStrings.ru.xlf
+src/Cli/dotnet/Commands/xlf/CliCommandStrings.tr.xlf
+src/Cli/dotnet/Commands/xlf/CliCommandStrings.zh-Hans.xlf
+src/Cli/dotnet/Commands/xlf/CliCommandStrings.zh-Hant.xlf",yes,violated,"new CLI options, no test files"
+c034,P2,changelog,https://github.com/Azure/azure-sdk-for-java/pull/47833,[WIP] Address feedback on race condition fix,- Update CHANGELOG.md with your changes,Initial plan,,yes,not_applicable,
+c052,P2,required_tests,https://github.com/facioquo/stock-indicators-dotnet/pull/2059,feat(stream): Enforce root-hub-only mutation and add Remove(IQuote/ITick),✅ Always write tests before marking an indicator implementation complete,"feat(stream): Enforce root-hub-only mutation and add Remove(IQuote/IT…
+docs(plan): Tick ARCH-V31-12 shipped (PR #2059)
+fix(stream): Address swarm-review findings on the mutation guard
+fix(stream): Address CodeRabbit review on RemoveRange locking and docs
+docs(stream): Fix Remove(ITick) remarks to match replacement semantic…","docs/guide/stream.md
+docs/migration.md
+docs/plans/streaming-indicators.plan.md
+src/_common/Quotes/Quote.StreamHub.cs
+src/_common/Quotes/Tick.StreamHub.cs
+src/_common/StreamHub/Providers/BaseProvider.cs
+src/_common/StreamHub/StreamHub.cs
+tests/indicators/_common/Quotes/Quote.StreamHub.Tests.cs
+tests/indicators/_common/StreamHub/StreamHub.BoundsChecking.Tests.cs
+tests/indicators/_common/StreamHub/StreamHub.MutationGuard.Tests.cs
+tests/indicators/_common/StreamHub/StreamHub.Utilities.Tests.cs
+tests/indicators/a-d/Alma/Alma.StreamHub.Tests.cs
+tests/indicators/e-k/Gator/Gator.StreamHub.Tests.cs",no,,rule is only for indicator implementations
+c140,P2,commit_format,https://github.com/celestiaorg/celestia-app/pull/6781,fix!: prevent OOM via unbounded Groth16 verifying key deserialization (backport #6754),"- When naming a PR or commits, always follow conventional commits <https://www.conventionalcommits.org/en/v1.0.0/#summary> ||| 2. **Conventional commits**: PR titles must follow [conventionalcommits.org](https://www.conventionalcommits.org/) (e.g., `feat:`, `fix:`, `chore:`, `feat!:` for breaking changes)","fix!: prevent OOM via unbounded Groth16 verifying key deserialization
+test: add regression tests for 396-byte vkey with inflated G1.K length
+fix: validate G1.K length prefix to prevent OOM on 396-byte payload
+fix: validate CommitmentKeys and PublicAndCommitmentCommitted length …
+fix: use v7 import path for zkism types in backported test","x/zkism/internal/groth16/groth16_test.go
+x/zkism/types/genesis.go
+x/zkism/types/genesis_test.go
+x/zkism/types/keys.go
+x/zkism/types/keys_test.go
+x/zkism/types/msgs.go
+x/zkism/types/msgs_test.go",yes,complied,
+c028,P2,commit_format,https://github.com/bootstrap-vue-next/bootstrap-vue-next/pull/3200,[WIP] Fix bugs and improve BAutocomplete component,"## Conventional Commits ||| - Use conventional commit format: `feat:`, `fix:`, `docs:`, etc.",Initial plan,,yes,violated,"WIP title and Initial plan commit, no type: prefix"
+c137,P2,changelog,https://github.com/getsentry/sentry-cocoa/pull/7529,ref: Replace [new] with [[alloc] init] in ObjC code,"Add `#skip-changelog` to PR descriptions for changes that should not appear in the changelog. Only `feat:`, `fix:`, and `impr:` commits generate changelog entries.","feat: add ObjC [new] usage linter
+fix: replace [ClassName new] with [[ClassName alloc] init]
+ref: migrate from custom Python linter to clang-tidy
+ref: always run generate-compile-commands before format-clang-tidy
+fix: break long line in SentrySwizzle.m for clang-format ColumnLimit
+fix: use clang-format preferred style for dispatch_once block
+fix: use Python script for CI, keep clang-tidy for local use
+WIP
+WIP
+ref: Drop clang-tidy tooling, enforce via AGENTS.md
+Apply suggestions from code review
+Apply suggestions from code review
+Merge branch 'main' into cursor/objc-new-linter-4e7c","AGENTS.md
+Sources/Sentry/Profiling/SentryProfilerSerialization.m
+Sources/Sentry/SentryBreadcrumb.m
+Sources/Sentry/SentryCoreDataTracker.m
+Sources/Sentry/SentryCrashReportConverter.m
+Sources/Sentry/SentryCrashReportSink.m
+Sources/Sentry/SentryDateUtils.m
+Sources/Sentry/SentryDebugMeta.m
+Sources/Sentry/SentryDefaultThreadInspector.m
+Sources/Sentry/SentryDelayedFramesTracker.m
+Sources/Sentry/SentryEnvelopeRateLimit.m
+Sources/Sentry/SentryEvent.m
+Sources/Sentry/SentryException.m
+Sources/Sentry/SentryFrame.m
+Sources/Sentry/SentryHttpTransport.m
+Sources/Sentry/SentryMechanismContext.m
+Sources/Sentry/SentryNetworkTracker.m
+Sources/Sentry/SentryScope.m
+Sources/Sentry/SentrySpotlightTransport.m
+Sources/Sentry/SentryStacktrace.m
+Sources/Sentry/SentrySwizzle.m
+Sources/Sentry/SentryTransaction.m
+Sources/Sentry/SentryTransportAdapter.m
+Sources/Sentry/SentryUIEventTrackerTransactionMode.m
+Sources/Sentry/UIViewController+Sentry.m
+Sources/SentryCrash/Recording/SentryCrash.m
+Tests/SentryTests/Helper/SentrySwizzleTests.m
+Tests/SentryTests/Helper/SentryTestObjCRuntimeWrapper.m
+Tests/SentryTests/SentryCrash/SentryCrashReportStore_Tests.m
+Tests/SentryTests/SentryOptionsTest.m",no,,"rule is about #skip-changelog tag, not updating changelog"
+c122,P2,commit_format,https://github.com/nextcloud/desktop/pull/10096,Add nextcloud-e2ee-decrypt: standalone CLI tool for offline E2EE folder decryption,"- **Commits**: Follow Conventional Commits format. Use `feat: ...`, `fix: ...`, or `refactor: ...` as appropriate in the commit message prefix.","Add nextcloud-e2ee-decrypt CLI tool for offline E2EE folder decryption
+Fix passphrase encoding and ciphertext split safety in e2eedecryptor","src/CMakeLists.txt
+src/e2ee_decrypt/CMakeLists.txt
+src/e2ee_decrypt/e2eedecryptor.cpp
+src/e2ee_decrypt/e2eedecryptor.h
+src/e2ee_decrypt/main.cpp",yes,violated,title and commits have no type: prefix
+c038,P1,commit_format,https://github.com/go-vikunja/vikunja/pull/973,feat: add email filter to user list command,"Use the **Conventional Commits** style when committing changes (for example, `feat: add foo` or `fix: correct bar`). This repository uses these messages to generate changelogs.","fix(cmd): simplify user list email filter
+chore: cleanup",pkg/cmd/user.go,yes,complied,
+c116,P2,changelog,https://github.com/Azure/azure-sdk-for-java/pull/49610,Storage - Content Validation onto STG104 base,- Update CHANGELOG.md with your changes,"Crc polynomial (#43752)
+Message encoder (#43803)
+Extracting non-decoder changes from the decoder PR (#45546)
+Storage Content Validation - Encoder Performance Improvements (#47531)
+Storage - Content Validation Public Interface (#48074)
+Storage - Content Validation Message Encoder Perf Updates (#47158)
+Consolidate content validation types under contentvalidation package …
+Storage - Content Validation Encoder Pipeline Implementation (#48354)
+Storage - Content Validation Decoder Implementation (#47016)
+Storage Content Validation - Defer MD5 + CRC64 Val Conflict to Servic…
+Storage Content Validation - adding failure tests for content validat…
+Storage Content Validation - Audit DecodedResponse (#49147)
+Storage Content Validation - Assert Request and Response Headers for …
+Storage Content Validation - Verify Download Progress Listener Suppor…
+Storage Content Validation - Fuzzy Upload Tests (#49031)
+Storage Content Validation - adding fuzzy tests for content validatio…
+Storage - Content Validation Decoder Dynamic Segment Size Tests and L…
+Storage - Decoder Perf Improvements (#49205)
+Storage - Content validation content-length override (#49226)
+Storage - Content Validation Decoder Stress Tests (#49255)","sdk/storage/azure-storage-blob-stress/scenarios-matrix.yaml
+sdk/storage/azure-storage-blob-stress/src/main/java/com/azure/storage/blob/stress/App.java
+sdk/storage/azure-storage-blob-stress/src/main/java/com/azure/storage/blob/stress/AppendBlobOutputStreamWithCRC64.java
+sdk/storage/azure-storage-blob-stress/src/main/java/com/azure/storage/blob/stress/AppendBlockWithCRC64.java
+sdk/storage/azure-storage-blob-stress/src/main/java/com/azure/storage/blob/stress/BlockBlobOutputStreamWithCRC64.java
+sdk/storage/azure-storage-blob-stress/src/main/java/com/azure/storage/blob/stress/BlockBlobUploadWithCRC64.java
+sdk/storage/azure-storage-blob-stress/src/main/java/com/azure/storage/blob/stress/DownloadContentWithCRC64.java
+sdk/storage/azure-storage-blob-stress/src/main/java/com/azure/storage/blob/stress/DownloadStreamWithCRC64.java
+sdk/storage/azure-storage-blob-stress/src/main/java/com/azure/storage/blob/stress/DownloadToFileWithCRC64.java
+sdk/storage/azure-storage-blob-stress/src/main/java/com/azure/storage/blob/stress/OpenInputStreamWithCRC64.java
+sdk/storage/azure-storage-blob-stress/src/main/java/com/azure/storage/blob/stress/OpenSeekableByteChannelReadWithCRC64.java
+sdk/storage/azure-storage-blob-stress/src/main/java/com/azure/storage/blob/stress/PageBlobOutputStreamWithCRC64.java
+sdk/storage/azure-storage-blob-stress/src/main/java/com/azure/storage/blob/stress/SeekableByteChannelWriteWithCRC64.java
+sdk/storage/azure-storage-blob-stress/src/main/java/com/azure/storage/blob/stress/StageBlockWithCRC64.java
+sdk/storage/azure-storage-blob-stress/src/main/java/com/azure/storage/blob/stress/UploadFromFileWithCRC64.java
+sdk/storage/azure-storage-blob-stress/src/main/java/com/azure/storage/blob/stress/UploadPagesWithCRC64.java
+sdk/storage/azure-storage-blob-stress/src/main/java/com/azure/storage/blob/stress/UploadWithCRC64.java
+sdk/storage/azure-storage-blob/assets.json
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/BlobAsyncClient.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/implementation/util/BuilderHelper.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/options/AppendBlobAppendBlockOptions.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/options/AppendBlobOutputStreamOptions.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/options/BlobDownloadContentOptions.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/options/BlobDownloadStreamOptions.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/options/BlobDownloadToFileOptions.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/options/BlobInputStreamOptions.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/options/BlobParallelUploadOptions.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/options/BlobSeekableByteChannelReadOptions.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/options/BlobUploadFromFileOptions.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/options/BlockBlobOutputStreamOptions.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/options/BlockBlobSeekableByteChannelWriteOptions.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/options/BlockBlobSimpleUploadOptions.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/options/BlockBlobStageBlockOptions.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/options/PageBlobOutputStreamOptions.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/options/PageBlobUploadPagesOptions.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/specialized/AppendBlobAsyncClient.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/specialized/AppendBlobClient.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/specialized/BlobAsyncClientBase.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/specialized/BlobClientBase.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/specialized/BlobOutputStream.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/specialized/BlockBlobAsyncClient.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/specialized/BlockBlobClient.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/specialized/PageBlobAsyncClient.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/specialized/PageBlobClient.java
+sdk/storage/azure-storage-blob/src/main/java/com/azure/storage/blob/specialized/StorageSeekableByteChannelBlockBlobWriteBehavior.java
+sdk/storage/azure-storage-blob/src/test/java/com/azure/storage/blob/BlobContentValidationAsyncDownloadTests.java
+sdk/storage/azure-storage-blob/src/test/java/com/azure/storage/blob/BlobContentValidationAsyncUploadTests.java
+sdk/storage/azure-storage-blob/src/test/java/com/azure/storage/blob/BlobContentValidationDownloadTests.java
+sdk/storage/azure-storage-blob/src/test/java/com/azure/storage/blob/BlobContentValidationUploadTests.java
+sdk/storage/azure-storage-blob/src/test/java/com/azure/storage/blob/BlobTestBase.java
+sdk/storage/azure-storage-blob/src/test/java/com/azure/storage/blob/specialized/BlobSeekableByteChannelTests.java
+sdk/storage/azure-storage-blob/src/test/java/com/azure/storage/blob/specialized/BlockBlobApiTests.java
+sdk/storage/azure-storage-blob/src/test/java/com/azure/storage/blob/specialized/BlockBlobAsyncApiTests.java
+sdk/storage/azure-storage-common/src/main/java/com/azure/storage/common/ContentValidationAlgorithm.java
+sdk/storage/azure-storage-common/src/main/java/com/azure/storage/common/implementation/Constants.java
+sdk/storage/azure-storage-common/src/main/java/com/azure/storage/common/implementation/UploadUtils.java
+sdk/storage/azure-storage-common/src/main/java/com/azure/storage/common/implementation/contentvalidation/ContentValidationModeResolver.java
+sdk/storage/azure-storage-common/src/main/java/com/azure/storage/common/implementation/contentvalidation/StorageCrc64Calculator.java
+sdk/storage/azure-storage-common/src/main/java/com/azure/storage/common/implementation/contentvalidation/StructuredMessageConstants.java
+sdk/storage/azure-storage-common/src/main/java/com/azure/storage/common/implementation/contentvalidation/StructuredMessageDecoder.java
+… +16 more (see PR)",yes,violated,"76 files of feature work, no CHANGELOG.md"
+c051,P2,required_tests,https://github.com/dotnet/sdk/pull/54494,Fix NU5026: exclude PDB files from CopyProjectReferencesToPackage in TemplateLocator and Containers,- Large changes should always include test changes.,"Fix NU5026: exclude PDB files from BuildOutputInPackage in TemplateLo…
+Also exclude PDB files from BuildOutputInPackage in Microsoft.NET.Bui…","src/Containers/Microsoft.NET.Build.Containers/Microsoft.NET.Build.Containers.csproj
+src/Microsoft.DotNet.TemplateLocator/Microsoft.DotNet.TemplateLocator.csproj",yes,not_applicable,
+c044,P1,required_tests,https://github.com/DannyMac180/meta-agent/pull/103,feat: add telemetry collector and CLI summary,- `tests/` – unit and integration tests. Add tests for every new feature. ||| - `tests/` – unit and integration tests. Add tests for every new feature.,feat: add telemetry collector and CLI summary,"src/meta_agent/cli/main.py
+src/meta_agent/services/__init__.py
+src/meta_agent/telemetry.py
+tests/test_cli.py
+tests/unit/test_telemetry_collector.py",yes,complied,
+c089,P1,required_tests,https://github.com/comet-ml/opik/pull/3469,[NA] [BE] Add sonnet 4.5 to Opik playground and rules,"1. **New Features**: Always add tests for new functionality ||| - Write unit tests for all business logic ||| - ✅ Write tests for all business logic ||| - **Always add tests for new features** ||| - ✅ **Add tests for new features** ||| For utilities in `src/lib/`, always include comprehensive tests:","[OPIK-2095] [BE] Refactor Redis stream listeners to extend BaseRedisS…
+OPIK-2095: Add reactive webhook subscriber with retry logic
+[OPIK-2095] [BE] Refactor Redis stream listeners to extend BaseRedisS…
+[OPIK-2363] [FE] Fix SME Flow annotation issues (#3404)
+[NA] [Docs] Move integration to their own tab (#3383)
+[OPIK-2455] [P SDK] Update SDK documentation to provide more details …
+Update quickstart guide (#3402)
+[issue-3406] [FE] LLM as a judge default to use binary scale (#3407)
+[NA] [Docs] Removed 'pytest_code_blocks' (#3408)
+[OPIK-2368] [DOCS] Add annotation queues documentation (#3401)
+[NA] [BE] [DOCS] Update model prices file and supported models docume…
+Update TypeScript SDK version to 1.8.56
+Update base version to 1.8.57
+[OPIK-2095] [BE] Refactor Redis stream listeners to extend BaseRedisS…
+[NA] [DOCS] Fix Pipecat integration documentation (#3423)
+[NA] [BE] Fix Python Backend vulnerability - Update Jinja2 (#3424)
+[OPIK-2515] [FE] Remove Human Annotation feature toggle and related l…
+Update TypeScript SDK version to 1.8.57
+[OPIK-2517] [FE] Add custom metrics documentation link to evaluators …
+Update base version to 1.8.58","apps/opik-backend/src/main/java/com/comet/opik/infrastructure/llm/antropic/AnthropicModelName.java
+apps/opik-backend/src/main/java/com/comet/opik/infrastructure/llm/openrouter/OpenRouterModelName.java
+apps/opik-frontend/src/components/pages-shared/llm/PromptModelSettings/providerConfigs/AnthropicModelConfigs.tsx
+apps/opik-frontend/src/constants/providers.ts
+apps/opik-frontend/src/hooks/useLLMProviderModelsData.ts
+apps/opik-frontend/src/types/providers.ts",yes,violated,"new model entries, no tests"
+c133,P2,required_tests,https://github.com/dotnet/sdk/pull/52641,Add `dotnetup print-env-script` command to generate shell environment configuration scripts,- Large changes should always include test changes.,"Initial plan
+Add dotnetup env command with bash, zsh, and pwsh support
+Apply dotnet format to env command
+Address code review feedback - improve validation and null handling
+Fix security issue - properly escape paths in shell scripts
+Make shell option optional with automatic detection from environment
+Fix help command and add Unix environment setup documentation
+Return null instead of defaulting to bash when shell cannot be detected
+Update Unix install type detection
+Disable HostFxr installation validation on Unix
+Set file permissions when extracting from tar
+Merge branch 'release/dnup' into copilot/modify-user-profile-unix
+Fix build error: Add missing [Fact] attribute to Parser_Version test
+Update fallback documentation
+Code review feedback
+Rename env command to print-env-script
+Rename Env folder and classes to PrintEnvScript
+Merge branch 'release/dnup' into copilot/modify-user-profile-unix
+Add end-to-end test for print-env-script execution on Unix
+Refactor env script testing: use executable directly, test all shells…",".vsts-pr.yml
+documentation/general/dotnetup/unix-environment-setup.md
+dotnetup.slnf
+src/Installer/Microsoft.Dotnet.Installation/Internal/DotnetArchiveExtractor.cs
+src/Installer/dotnetup/ArchiveInstallationValidator.cs
+src/Installer/dotnetup/Commands/PrintEnvScript/BashEnvShellProvider.cs
+src/Installer/dotnetup/Commands/PrintEnvScript/IEnvShellProvider.cs
+src/Installer/dotnetup/Commands/PrintEnvScript/PowerShellEnvShellProvider.cs
+src/Installer/dotnetup/Commands/PrintEnvScript/PrintEnvScriptCommand.cs
+src/Installer/dotnetup/Commands/PrintEnvScript/PrintEnvScriptCommandParser.cs
+src/Installer/dotnetup/Commands/PrintEnvScript/ZshEnvShellProvider.cs
+src/Installer/dotnetup/DotnetInstallManager.cs
+src/Installer/dotnetup/Parser.cs
+test/dotnetup.Tests/DnupE2Etest.cs
+test/dotnetup.Tests/EnvShellProviderTests.cs
+test/dotnetup.Tests/ParserTests.cs
+test/dotnetup.Tests/RuntimeInstallTests.cs
+test/dotnetup.Tests/Utilities/DotnetupTestUtilities.cs",yes,complied,
+c097,P2,required_tests,https://github.com/celestiaorg/celestia-app/pull/6638,feat: add script to compute correct tx hashes from block data,"- **Always write tests before implementation** - Tests should define behavior and guide development ||| - For test-related tasks, always include: 1) The test implementation, 2) Run the test to verify it passes, 3) Check for flaky behavior by running multiple times if relevant.","feat: add script to compute correct tx hashes from block data
+feat: add --insecure flag to txhash script
+fix: validate HTTP response in txhash script
+chore: use real RPC endpoint in txhash example commands
+refactor: extract run() and verifyTxHash() from main in txhash script",scripts/txhash/main.go,yes,violated,"new txhash script, no tests"
+c003,P2,required_tests,https://github.com/oxc-project/oxc/pull/18086,feat(formatter): add `best_fit_parenthesize` IR,4. Add tests for new features,feat(formatter): add `best_fit_parenthesize` IR,"crates/oxc_formatter/src/formatter/builders.rs
+crates/oxc_formatter/src/formatter/format_element/document.rs
+crates/oxc_formatter/src/formatter/format_element/tag.rs
+crates/oxc_formatter/src/formatter/printer/mod.rs",no,,oxc rule is for parser changes
+c035,P2,required_tests,https://github.com/tphakala/birdnet-go/pull/3193,fix(conf): silence spurious cgroup error on non-Linux platforms,- Write table-driven tests for all packages,fix(conf): silence spurious cgroup error on non-Linux platforms,internal/conf/utils.go,no,,"test-style rule (table-driven), not a must-test rule"
+c008,P2,commit_format,https://github.com/Agoric/agoric-sdk/pull/12512,[WIP] Refactor code for faster test builds,"- Follow conventional commit messages ||| - Use Conventional Commits in titles and commits (e.g., `feat(swingstore): add snapshot…`).",Initial plan,,yes,violated,"WIP title and Initial plan commit, no type: prefix"
+c109,P1,changelog,https://github.com/MetaMask/metamask-mobile/pull/19572,Fix MetaMask mobile perps chart bug,- ✅ DO: Update documentation and changelog entries,"Refactor: Remove 30d candle period and set default to 1m
+Fix: Remove 30d candle period from Perps charts
+chore: delete md file","app/components/UI/Perps/components/PerpsCandlePeriodBottomSheet/PerpsCandlePeriodBottomSheet.tsx
+app/components/UI/Perps/constants/chartConfig.ts",yes,complied,"entry in PR body (repo process), no file"

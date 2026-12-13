@@ -16,3 +16,8 @@ instruction-data/
 CLAUDE.md
 # Mined data (P2 GitHub API responses etc.)
 data/
+
+# Local only
+presentation/
+.claude/
+.vscode/

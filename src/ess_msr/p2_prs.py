@@ -1,6 +1,7 @@
 """P2: list the 2026 PRs of the core repos (GitHub API via `gh`) and count agent PRs per tool and repo.
 
 Core repos = P1 repos with the most labelled agent PRs, so RQ4 can compare 2025 vs 2026 within the same repos.
+Then fetches changed files and commit messages of a per-repo sample of agent PRs and labels them (`load_p2_labeled`).
 Usable P2 window is Jan-Jun 2026: GHAgentFiles context-file history ends 2026-07-01, and earlier for some repos
 (`crawled_until`); PRs after a repo's crawl are counted as `after_crawl`, not used.
 
@@ -12,13 +13,14 @@ import subprocess
 
 import pandas as pd
 
-from ess_msr.agents import detect_agent
-from ess_msr.data import ROOT, context_files_at, crawled_until
-from ess_msr.rules import load_labeled, stated_rules
+from ess_msr.agents import ambiguous, detect_agent
+from ess_msr.data import ROOT, context_files_at, crawled_until, with_details
+from ess_msr.rules import label, load_labeled, stated_rules
 
 CORE_REPOS = 50
 P2_START, CONTEXT_END = "2026-01-01", "2026-07-01"
 RAW = ROOT / "data" / "p2" / "raw" / "pulls"
+CORE_FILE = ROOT / "data" / "p2" / "core_repos.txt"  # written by main(); the cache may hold repos that left the core set
 
 
 # GraphQL instead of REST `/pulls`: asks only for these fields, ~7x less data per page (REST embeds 2 repo objects per PR)
@@ -76,23 +78,60 @@ def list_prs(repo):
     return rows
 
 
-def main():
-    _, pr_rule = load_labeled()
-    p1 = pr_rule[pr_rule.label != "not_applicable"].groupby("repo").id.nunique().nlargest(CORE_REPOS)
+def listing(repos=None):
+    """All listed 2026 PRs (agent and human) with `agent` and `window` (jan_jun = usable, after_crawl, jul_on).
 
-    rows = []
-    for i, repo in enumerate(p1.index, 1):
-        repo_prs = list_prs(repo)
-        print(f"{i}/{len(p1)} {repo}: {len(repo_prs)} PRs since {P2_START}")
-        rows += [dict(pr, repo=repo) for pr in repo_prs]
-
+    `repos=None` reads the core repos recorded by `main()` from the cache (no network), so the notebooks need no `gh`.
+    """
+    if repos is None:
+        assert CORE_FILE.exists(), "run `uv run python -m ess_msr.p2_prs` first: it picks the core repos and lists their PRs"
+        repos = CORE_FILE.read_text().split()
+    rows = [dict(pr, repo=repo) for repo in repos for pr in list_prs(repo)]
     prs = pd.DataFrame(rows)
     prs["created_at"] = pd.to_datetime(prs.created_at, utc=True)
     prs["agent"] = [detect_agent(*signals) for signals in zip(prs.user, prs.body, prs.branch)]
+    prs = prs[[not ambiguous(agent, branch) for agent, branch in zip(prs.agent, prs.branch)]].copy()  # e.g. `codex/` branch only
     prs["window"] = (prs.created_at < CONTEXT_END).map({True: "jan_jun", False: "jul_on"})
 
     crawled = prs.repo.map(crawled_until())
     prs.loc[(prs.window == "jan_jun") & (prs.created_at >= crawled), "window"] = "after_crawl"  # context file at that time unknown
+    return prs
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Details of the P2 agent PRs: changed files and commit messages, fetched like P1's (`data.with_details`).
+
+DETAILS = ROOT / "data" / "p2" / "raw" / "details"
+MAX_PRS_PER_REPO = 300  # ponytail: random sample per repo, so fern (2.7K agent PRs) does not dominate; raise it if a tool/repo cell is too thin
+def load_p2_prs():
+    """P2 agent PRs in the usable window whose context file states one of our rules, at most MAX_PRS_PER_REPO per repo.
+
+    Same columns as P1's `prs` (`rules.load_labeled`); `id` is the PR URL.
+    """
+    prs = listing()
+    prs = prs[prs.agent.notna() & (prs.window == "jan_jun")].copy()
+    prs["context_hashes"] = [context_files_at(repo, when) for repo, when in zip(prs.repo, prs.created_at)]
+    prs["rules"] = prs.context_hashes.apply(stated_rules)
+    prs = prs[prs.rules.str.len() > 0]
+    prs = pd.concat(group.sample(min(len(group), MAX_PRS_PER_REPO), random_state=0) for _, group in prs.groupby("repo"))
+
+    prs = with_details(prs, DETAILS)
+    prs["id"] = prs.html_url
+    print(f"{len(prs)} P2 agent PRs in {prs.repo.nunique()} repos, {prs.changed_files.isna().sum()} without details")
+    return prs.reset_index(drop=True)
+
+
+def load_p2_labeled():
+    """P2 counterpart of `rules.load_labeled()`: (`prs`, `pr_rule`)."""
+    prs = load_p2_prs()
+    return prs, label(prs)
+
+
+def main():
+    _, pr_rule = load_labeled()
+    p1 = pr_rule[pr_rule.label != "not_applicable"].groupby("repo").id.nunique().nlargest(CORE_REPOS)  # ties: alphabetical
+    prs = listing(p1.index)
+    CORE_FILE.write_text("\n".join(p1.index) + "\n")
 
     agent = prs[prs.agent.notna()].copy()
     in_window = agent.window == "jan_jun"
@@ -119,6 +158,9 @@ def main():
     print("\nPer repo (Jan-Jun 2026):")
     print(per_repo.sort_values("p2_under_rule", ascending=False).to_string())
     print(f"\nRepos with >= 10 P2 agent PRs under a rule: {(per_repo.p2_under_rule >= 10).sum()} of {len(per_repo)}")
+
+    _, pr_rule = load_p2_labeled()  # fetches the details of the sampled agent PRs (resumable)
+    print(pd.crosstab(pr_rule.rules, pr_rule.label))
 
 
 if __name__ == "__main__":

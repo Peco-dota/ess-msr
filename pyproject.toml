@@ -12,9 +12,6 @@ dependencies = [
     "statsmodels>=0.15.0",
 ]
 
-[project.scripts]
-ess-msr = "ess_msr:main"
-
 [build-system]
 requires = ["uv_build>=0.12.18,<0.13.0"]
 build-backend = "uv_build"
