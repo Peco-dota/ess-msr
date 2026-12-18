@@ -1,0 +1,49 @@
+\section{Introduction}
+\label{sec:intro}
+
+AI coding agents such as GitHub Copilot, OpenAI Codex, Claude Code, Cursor, and Devin are no longer just tools for writing and suggesting code.
+They can now handle many more steps on their own.
+Given a task, an agent can generate working code and even open a pull request (PR).
+The AIDev dataset captures this activity, with more than 932K agentic PRs from 116K repositories up to August 2025~\cite{li2025aiteammates,li2026aidev}.
+According to a GitHub report, by September 2026 more than 40\% of PRs on GitHub began as an initial draft from an AI agent~\cite{github2026octoverse}.
+
+To guide these agents toward better results, repository maintainers use context files such as \file{AGENTS.md}, \file{CLAUDE.md}, \path{.github/copilot-instructions.md}, and \file{.cursorrules}, where they write down expected behavior and project rules.
+For example, the GHAgentFiles dataset contains over 142K histories of such files from more than 27K repositories~\cite{cardoen2026ghagentfiles}.
+Typical examples of these rules include ``Use Conventional Commits for PR titles'' and ``Always add tests for new functionality''.
+
+Prior work already tells us what these context files contain~\cite{chatlatanagulchai2025agentreadmes}, whether they help on benchmarks~\cite{gloaguen2026evaluating}, and whether they make agents faster~\cite{lulla2026agentsmd}.
+However, we still do not know whether agents actually follow the rules specified in these files when opening real PRs.
+A raw compliance rate is not enough to answer this, because if 90\% of PRs in a project use \texttt{pnpm}, an agent may simply copy the existing lockfile it sees in the repository rather than following the rule.
+For this reason, we need to separate behavior caused by the rule from coincidental behavior that already matches the repository.
+In addition, because AI coding agents change quickly, findings based on 2025 data may no longer hold in 2026.
+
+Our approach works as follows.
+For each PR, we reconstruct the repository's active context files by matching the PR's creation date to the corresponding file versions in the GHAgentFiles history.
+On this combined dataset, we evaluate four checkable rule types, specifically commit format, required tests, changelog entries, and package manager.
+For each (PR, rule) pair, we label whether the PR complies with or violates the rule (or mark it as not applicable).
+We apply the same approach to compare two periods, P1 from 2025 (AIDev) and P2 from 2026 (PRs we mined ourselves).
+Finally, to test whether a rule itself changes agent behavior, we compare PRs in the same repository before and after the rule was added, and contrast this with PRs written by humans.
+
+Based on the above, we formulate the following research questions:
+\begin{description}
+  \item[\rqref{1} (Prevalence)] How often do agent PRs violate checkable rules stated in the repository's agent context files?
+  \item[\rqref{2} (Obedience)] Does adding a rule to the context file make agents comply with it more often?
+  \item[\rqref{3} (Consequences)] What happens to PRs that violate a rule: are they rejected, fixed, or merged as is?
+  \item[\rqref{4} (Evolution)] Did rule compliance change between 2025 and 2026, overall and per agent tool?
+\end{description}
+
+Our main findings are as follows:
+\begin{itemize}
+  \item Agents tend to obey simple formal rules, whereas rules requiring extra work, such as writing tests, are ignored more often (roughly 13 to 24\% of the time).
+  \item Writing down a rule helps. Agents follow commit format and test rules more often once they are added to a context file.
+  \item Rule violations are rarely caught or fixed by humans. Most violating PRs are either rejected or merged without being fixed.
+  \item We found no evidence that newer versions of agents followed rules any better in 2026 than in 2025.
+\end{itemize}
+
+Our main contributions are:
+\begin{itemize}
+  \item A method for checking written rules from context files against real agent PRs at the time they were opened.
+  \item An empirical evaluation of how often agents obey or violate written rules, and whether those rules change their behavior.
+  \item A comparison of agent rule compliance between 2025 and 2026.
+  \item Our replication package, including code, labeled datasets for 2025 and 2026, and validation data.
+\end{itemize}

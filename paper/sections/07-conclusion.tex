@@ -1,0 +1,23 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We studied whether AI coding agents follow rules written in context files such as \file{AGENTS.md} in real pull requests.
+Agents handle simple formal rules fairly well.
+For example, they follow the commit format rule most of the time, and we see clear evidence that they do so because the rule is written down.
+Rules that require additional work, however, are broken more often.
+Projects rarely catch these violations during review, and most violating PRs are either rejected or merged without a fix.
+Between 2025 and 2026, we found no evidence that agents improved at following rules, since the only clear improvement also appeared in human PRs.
+
+In future work, we plan to study design rules using a validated LLM judge, reconstruct active rules from the base commit instead of the PR date, account for which context files each agent tool actually reads, and include data from the second half of 2026.
+
+\section*{Data Availability}
+Our code is on GitHub at \url{https://github.com/Peco-dota/ess-msr} (tag \texttt{paper-v1}).
+The repository has the pipeline code (\file{src/ess\_msr/}), notebooks \file{rq1} to \file{rq4} with the analysis of each research question, and the codebook, prompts, and sheets we used for validation (\file{validation/}).
+The data we mined, with the labeled (PR, rule) pairs for P1 and P2, can be downloaded from \url{https://tukesk-my.sharepoint.com/:f:/r/personal/marek_mescan_student_tuke_sk/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fmarek%5Fmescan%5Fstudent%5Ftuke%5Fsk%2FDocuments%2FESS%2Ddata&share=cgo5KTXcez4IS73uvGeHzffgEgUDS1mhKSXPLI3mzHz5y4P4fw}.
+As input we used AIDev~\cite{li2026aidev} from Hugging Face and GHAgentFiles~\cite{cardoen2026ghagentfiles}, and we do not share their content in our package.
+Commands to reproduce the results are in the README.
+
+\section*{Use of Generative AI}
+We used two language models (Claude and Gemini) to annotate the validation sample (Section~\ref{sec:validation}).
+We also used an AI coding assistant (Claude Code) to help write and run the analysis code, and AI tools to draft and edit parts of the text.
+The author designed the study, checked the code and its results, and is responsible for the final text.
