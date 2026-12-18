@@ -454,7 +454,7 @@ Package manager je v oboch obdobiach takmer bez porušení. Changelog má len 1 
 
 ### Zmenili sa samotné context files?
 
-V core repo medián stúpol z 1 súboru a 161 riadkov (2025-08-01) na 3 súbory a 325 riadkov (2026-07-01). Pravidlo commit formátu uvádza 24 repo namiesto 17, testy 19 namiesto 14. Pravidlá sa odstraňovali zriedka (najviac package manager, 4 repo).
+V core repo medián stúpol z 2 súborov a 265 riadkov (2025-10-24) na 3 súbory a 325 riadkov (2026-07-01). Pravidlo commit formátu uvádza rovnakých 24 repo v oboch obdobiach, testy 19 namiesto 18. Package manager klesol z 9 na 6 repo (5 ho odstránilo, 2 pridali).
 
 ## Čo ešte chýba a limity
 

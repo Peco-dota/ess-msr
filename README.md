@@ -13,7 +13,7 @@ We check whether agents that open real pull requests on GitHub follow the rules 
 
 The study compares two periods:
 
-- P1 is 2025: agent PRs from the AIDev dataset, collected up to 2025-08-01.
+- P1 is 2025: agent PRs from the AIDev dataset, created up to 2025-10-24.
 - P2 is 2026: agent PRs we fetch from GitHub ourselves, January to June 2026.
 
 RQ1 to RQ3 use P1. RQ4 compares P1 with P2. All numbers in this file are for P1 unless a section says otherwise.
@@ -333,7 +333,7 @@ Notebook: `rq4.ipynb`
 5. Tool mix: the same model with the tool as a control. In 2026 far more PRs come from Claude Code, Cursor and Devin.
 6. Same rule text: 2026 context files are longer and their test rules are broader, so the tests rule is also checked with the repo's last P1 version of the rule in both periods.
 7. Human control for commit format: PR titles of human PRs in the same repos (AIDev v3, Jan to Jun 2025, vs. our 2026 listing, Jan to Jun 2026, bots dropped), in a difference-in-differences model.
-8. Context files themselves: a snapshot of each core repo's files at the end of P1 (2025-08-01) and at the end of P2.
+8. Context files themselves: a snapshot of each core repo's files at the end of P1 (last P1 PR, 2025-10-24) and at the end of P2.
 
 ### Example
 
@@ -372,7 +372,7 @@ Cursor and Codex improved clearly. Claude Code was already the best tool in 2025
 
 Package manager violations stay near zero in both periods. Changelog has only 1 repo with PRs in both periods, so we draw no conclusion from it.
 
-The context files changed a lot. In the core repos the median went from 1 file and 161 lines (2025-08-01) to 3 files and 325 lines (2026-07-01). The number of repos that state the commit format rule went from 17 to 24, and the tests rule from 14 to 19. Rules were rarely removed (package manager: 4 repos).
+The context files grew. In the core repos the median went from 2 files and 265 lines (2025-10-24) to 3 files and 325 lines (2026-07-01). The commit format rule is stated in the same 24 repos in both periods, and the tests rule went from 18 to 19 repos. Package manager went from 9 to 6 repos (5 removed it, 2 added it).
 
 ### What to keep in mind
 
