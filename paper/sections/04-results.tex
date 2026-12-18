@@ -38,13 +38,32 @@ Rules that require additional work are violated more often, with both required t
 After adjusting for checker errors using validation, the corrected rate is 23\% for tests and 13\% for changelog entries, though the interval is quite wide (7\% to 28\% for tests), so we cannot rank the rules strictly.
 For tests, the raw rate is close to the corrected rate because the checker mistakenly flags some PRs that had tests inside source files or did not need tests, while at the same time missing violations in PRs that it labels as \texttt{not\_applicable}.
 
-There are also differences across agent tools (based on repository averages).
+\begin{table}[t]
+  \caption{RQ1: repository-averaged violation rates by agent tool in P1, with applicable PR counts in brackets. Google Jules is omitted because it had only 6 applicable changelog PRs (67\%) and 1 test PR (100\%), all in a single repository.}
+  \label{tab:rq1tool}
+  \footnotesize
+  \setlength{\tabcolsep}{2.2pt}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Rule & Claude & Copilot & Cursor & Devin & Codex \\
+    \midrule
+    Changelog     & 67\% (10)  & 39\% (137) & 100\% (13) & 100\% (1)  &  1\% (144) \\
+    Req.\ tests   & 25\% (123) & 27\% (503) &  40\% (70) &  75\% (13) & 42\% (105) \\
+    Commit format &  4\% (185) & 38\% (766) &  29\% (271) & 31\% (184) & 10\% (635) \\
+    Package mgr.  &  0\% (16)  & 20\% (48)  &  18\% (34) &   0\% (55) &  0\% (5) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:rq1tool} breaks down the repository-averaged violation rates by agent tool.
 Claude Code has the lowest violation rates for commit format (4\%) and tests (25\%), while Codex almost never skips changelog entries (1\%).
-Cursor (40\%) and Devin (75\%) skip tests the most often.
-However, some of these numbers come from small samples, for example Devin had only 13 PRs across 2 repositories for the tests rule.
+Copilot sits near the middle on tests (27\%) and changelog (39\%), but has the highest rates on commit format (38\%) and package manager (20\%).
+Devin (75\%), Codex (42\%), and Cursor (40\%) skip tests most often.
+However, several cells rest on small samples, for example Devin had only 13 test PRs across 2 repositories and 1 changelog PR, and Claude Code had only 10 changelog PRs across 2 repositories.
 
 \finding{\textbf{Answer to RQ1.}
-Agents comply with simple formal rules most of the time, but rules that require extra work, such as tests and changelog entries, are violated in roughly one out of four PRs.}
+Agents comply with simple formal rules most of the time (13\% raw and corrected violations for commit format, 9\% for package manager).
+Rules requiring extra work are violated in 26\% of PRs before validation, and after adjusting for checker errors in 23\% for required tests (7\% to 28\%) and 13\% for changelog entries (13\% to 24\%).}
 
 \subsection{RQ2: Do Agents Follow a Rule Because It Is Written Down?}
 \label{sec:rq2}
@@ -61,7 +80,7 @@ For commit format, we also compare against human PRs (using titles from AIDev v3
 We skipped changelog entries because not enough repositories had sufficient PRs on both sides.
 For example, in \path{rnwood/smtp4dev}, 44\% of agent PRs had unconventional titles before the rule was written down, and the violation rate dropped to 9\% afterward.
 \begin{table}[t]
-  \caption{RQ2: agent PRs without vs.\ with the rule, within repository. Median: repo violation rate without$\to$with the rule; $+/-/=$: repos improved / worse / same. OR $<1$: violations less likely once the rule is written.}
+  \caption{RQ2: agent PRs without vs.\ with the rule, within repository. Median: repo violation rate without$\to$with the rule; $+/-/=$: repos improved / worse / same. OR and $p$ are from conditional logistic regression (OR $<1$: violations less likely once the rule is written).}
   \label{tab:rq2}
   \small
   \setlength{\tabcolsep}{3pt}
@@ -71,7 +90,7 @@ For example, in \path{rnwood/smtp4dev}, 44\% of agent PRs had unconventional tit
     \midrule
     Commit format   & 17 & 24$\to$5\%  & 10/5/2 & 0.35 (0.23--0.53) & $<$.001 \\
     Req.\ tests     & 11 & 56$\to$27\% & 8/1/2  & 0.45 (0.24--0.84) & .012 \\
-    Package manager &  5 & 0$\to$0\%   & 2/1/2  & 0.70              & .78 \\
+    Package manager &  5 & 0$\to$0\%   & 2/1/2  & 0.70 (0.05--9.12) & .78 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -79,14 +98,14 @@ For example, in \path{rnwood/smtp4dev}, 44\% of agent PRs had unconventional tit
 \paragraph{Results}
 
 Table~\ref{tab:rq2} shows the results.
-For commit format, violations dropped from a median of 24\% to 5\%, and the odds of a violation within a repository fell by roughly two thirds (OR 0.35).
-For required tests, the median dropped from 56\% to 27\% (OR 0.45), improving in 8 out of 11 repositories.
+For commit format, violations dropped from a median of 24\% to 5\% (Wilcoxon $p = .047$), and the odds of a violation within a repository fell by roughly two thirds (OR 0.35, $p < .001$).
+For required tests, the median dropped from 56\% to 27\% (Wilcoxon $p = .012$, OR 0.45), improving in 8 out of 11 repositories.
 Both effects hold after controlling for the agent tool and calendar time (OR 0.33 and 0.42), which matters because agents were also improving throughout 2025.
 For commit format, the comparison with human PRs supports this finding.
-Agents improved from 41\% to 16\%, whereas humans did not (4\% before and 21\% after), giving an interaction OR of 0.070.
+Agents improved from 41\% to 16\%, whereas humans did not (4\% before and 21\% after), giving an interaction OR of 0.079.
 Because this is based on only 107 human PRs across 5 repositories, it should be taken with caution.
 The effect for tests relies on our weakest checker, although both sides of the comparison are evaluated by the same checker.
-For the package manager rule, we see no effect.
+For the package manager rule, we see no effect (Wilcoxon $p = .75$, OR 0.70).
 Violations are already close to zero without the rule written down, because agents follow the existing lockfile in the repository.
 
 \finding{\textbf{Answer to RQ2.}
@@ -107,21 +126,21 @@ Copilot, Devin, Cursor, and Jules commit under their own GitHub accounts, so the
 This lets us check whether a human fixed the violation before merge.
 Separating agent and human commits is not possible for Claude Code and Codex, because they commit under the human user's account.
 To test whether violating PRs are merged less often, we run conditional logistic regression per repository using only closed PRs.
-We also check whether a reviewer noticed the violation by searching human review comments (excluding the PR author and bots) with regular expressions.
+Among closed PRs, we also check whether a reviewer noticed the violation by searching human review comments (excluding the PR author and bots) with regular expressions.
 
 \begin{table}[t]
-  \caption{RQ3: fate of PRs in which the agent violated the rule (bot-account tools; Claude Code/Codex in brackets, where fixes are invisible).}
+  \caption{RQ3: fate of PRs in which the agent violated the rule (bot-account tools; Claude Code/Codex in brackets, where fixes are invisible; package manager had 0 Claude Code/Codex violations).}
   \label{tab:rq3}
-  \small
-  \setlength{\tabcolsep}{3pt}
+  \footnotesize
+  \setlength{\tabcolsep}{2.2pt}
   \begin{tabular}{lrrrrr}
     \toprule
     Rule & Rejected & Fixed+merged & Merged as is & Open & PRs \\
     \midrule
-    Changelog       & 31\% (22) & 5\% & 27\% (67) & 36\% & 74 \\
-    Commit format   & 56\% (45) & 7\% & 26\% (55) & 11\% & 277 \\
-    Req.\ tests     & 36\% (23) & 2\% & 43\% (70) & 19\% & 166 \\
-    Package manager & 64\%      & 0\% & 29\%      &  7\% & 14 \\
+    Changelog       & 31\% (22) & 5\% & 27\% (67) & 36\% (11) &  74 (9) \\
+    Commit format   & 56\% (45) & 7\% & 26\% (55) & 11\% (0)  & 277 (31) \\
+    Req.\ tests     & 36\% (23) & 2\% & 43\% (70) & 19\% (6)  & 166 (47) \\
+    Package manager & 64\%      & 0\% & 29\%      &  7\%      &  14 (0) \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -131,11 +150,11 @@ As shown in Table~\ref{tab:rq3}, a human fixes a violation before merging in at 
 It is much more common for the PR to be rejected (31 to 64\%) or merged as is with the violation (26 to 43\%).
 For Claude Code and Codex, the merged share is 55 to 70\%, though for those tools we cannot tell whether the violation was fixed beforehand.
 PRs that violate the commit format rule are merged far less often (40\% compared to 79\%, OR 0.16).
-These are not just unfinished [WIP] PRs (without them the OR is 0.21), and the effect is driven by Cursor and Copilot.
-The most likely explanation is that an unconventional title often signals an abandoned PR, rather than maintainers rejecting a PR solely because of its title.
-For changelog entries (OR 0.45) and tests (OR 0.64), the direction is the same, but neither result is statistically significant.
-Overall, this shows correlation rather than causation.
-Reviewers almost never mention violations in their comments, doing so in only 0 to 2\% of violating PRs (1 out of 13 for package manager).
+Excluding unfinished [WIP] PRs leaves the gap largely unchanged (OR 0.21), and the effect is driven by Cursor and Copilot.
+An unconventional title likely marks an abandoned PR, as maintainers probably do not reject PRs solely over title formatting.
+For changelog entries (OR 0.45) and tests (OR 0.64), the direction is the same, though neither result is statistically significant.
+Overall, these results show correlation, not causation.
+Reviewers almost never mention violations in their comments, doing so in only 0 to 2\% of closed violating PRs (1 out of 13 closed PRs for package manager, excluding the 1 open PR).
 
 \finding{\textbf{Answer to RQ3.}
 Violations are almost never fixed or mentioned during review.
@@ -145,8 +164,7 @@ Most violating PRs are either rejected or merged with the violation still in pla
 \label{sec:rq4}
 \paragraph{Motivation}
 
-Agents change every month.
-Do the findings from RQ1 to RQ3 still hold for agents in 2026?
+Because coding agents are updated frequently, we check whether the findings from RQ1 to RQ3 still hold in 2026.
 
 \paragraph{Approach}
 We labeled the 36 core repositories in both periods (2025 and 2026) using the same download pipeline, regular expressions, and checkers.
@@ -155,7 +173,7 @@ We use conditional logistic regression grouped by (repository, rule), compare ea
 For commit format, we compare against human PRs as well, and we also compare the size of context files at the end of P1 and P2.
 For example, in the \path{bootstrap-vue-next} repository, agents violated the commit format rule 50\% of the time in 2025, and in 2026 that number dropped to 10\%.
 \begin{table}[t]
-  \caption{RQ4: P2 (2026) vs.\ P1 (2025) within repository. Repo-avg: violation rate P1$\to$P2; $+/-/=$ as in Table~\ref{tab:rq2}. OR $<1$: fewer violations in 2026.}
+  \caption{RQ4: P2 (2026) vs.\ P1 (2025) within repository. Repo-avg: violation rate P1$\to$P2; $+/-/=$ as in Table~\ref{tab:rq2}. OR and $p$ are from conditional logistic regression (OR $<1$: fewer violations in 2026).}
   \label{tab:rq4}
   \small
   \setlength{\tabcolsep}{3pt}
@@ -165,27 +183,28 @@ For example, in the \path{bootstrap-vue-next} repository, agents violated the co
     \midrule
     Commit format       & 22 & 15$\to$4\%  & 20/2/0 & 0.14 (0.10--0.21) & $<$.001 \\
     Req.\ tests         & 14 & 36$\to$44\% & 6/8/0  & 1.11 (0.81--1.52) & .51 \\
-    \quad same rule text & 13 &                &        & 0.73 (0.52--1.02) & .06 \\
+    \quad same rule text & 13 & --             & --     & 0.73 (0.52--1.02) & .06 \\
     Package manager     &  4 & 6$\to$0\%   & 1/0/3  & --                & -- \\
     Changelog           &  1 & 82$\to$34\% & 1/0/0  & 0.12 (0.03--0.42) & .001 \\
-    All rules           & 32 &                 &        & 0.41 (0.32--0.51) & $<$.001 \\
+    All rules           & 32 & --             & --     & 0.41 (0.32--0.51) & $<$.001 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \begin{table}[t]
-  \caption{RQ4 per tool, all rules, each tool against itself in repos where it has PRs in both periods.}
+  \caption{RQ4 per tool, all rules, each tool against itself in repos where it has PRs in both periods. OR and $p$ are from conditional logistic regression. Google Jules had no labeled PRs in the 36 core repositories in either period.}
   \label{tab:rq4tool}
   \small
-  \begin{tabular}{lrrr}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrrr}
     \toprule
-    Tool & PRs & Repos & OR P2 vs.\ P1 (95\% CI) \\
+    Tool & PRs & Repos & OR P2 vs.\ P1 (95\% CI) & $p$ \\
     \midrule
-    Cursor      &   313 &  8 & 0.20 (0.08--0.50) \\
-    Codex       &   316 &  6 & 0.24 (0.10--0.61) \\
-    Claude Code & 1,963 & 12 & 0.49 (0.20--1.19) \\
-    Copilot     & 1,484 & 24 & 1.16 (0.84--1.61) \\
-    Devin       &    22 &  1 & -- \\
+    Cursor      &   313 &  8 & 0.20 (0.08--0.50) & .001 \\
+    Codex       &   316 &  6 & 0.24 (0.10--0.61) & .003 \\
+    Claude Code & 1,963 & 12 & 0.49 (0.20--1.19) & .12 \\
+    Copilot     & 1,484 & 24 & 1.16 (0.84--1.61) & .38 \\
+    Devin       &    22 &  1 & --                & -- \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -197,16 +216,16 @@ Across all rules together, agents violate rules less often in 2026 (OR 0.41).
 However, this is driven mainly by commit format, which accounts for roughly three quarters of the PRs.
 If we leave out commit format, the OR is 0.93 (not statistically significant), and after controlling for the agent tool it is 1.33.
 Part of the overall drop also comes from a change in the tool mix.
-In these repositories, Claude Code had 151 labeled PRs in 2025 and 4,233 in 2026, and controlling for the tool shifts the overall OR from 0.41 to 0.62.
+In these repositories, Claude Code opened 118 of the labeled PRs in 2025 and 2,636 in 2026, and controlling for the tool shifts the overall OR from 0.41 to 0.62.
 
-Commit format improved in 20 out of 22 repositories, with the repository average dropping from 15\% to 4\%.
+Commit format improved in 20 out of 22 repositories, with the repository average dropping from 15\% to 4\% (Wilcoxon $p < .001$).
 However, humans improved in the same repositories as well, with unconventional titles dropping from 20\% to 3\%, while agents dropped from 28\% to 7\%.
-The difference in differences interaction OR is 1.48, which is not statistically significant.
+The difference-in-differences interaction OR is 1.48, which is not statistically significant.
 This suggests the improvement is at least partly a trend across the whole project, though it is based on only 50 human P1 PRs across 8 repositories.
 Roughly a third of the human P2 PRs in our validation had commits coauthored by AI, but this does not explain the human improvement.
 Even if all of those had perfectly formatted titles, the remaining human PRs would still have an unconventional title rate of roughly 4\%, well below the 20\% seen in 2025.
 
-Required tests did not change significantly overall, moving from 36\% to 44\% violations (OR 1.11, not statistically significant), and holding the rule text constant gives an OR of 0.73 ($p = 0.06$).
+Required tests did not change significantly overall, moving from 36\% to 44\% violations (OR 1.11, Wilcoxon $p = .76$, not statistically significant), and holding the rule text constant gives an OR of 0.73 ($p = 0.06$).
 The exception is Copilot, which got worse even for the same rule text (OR 2.10, rising from 36\% to 59\%), while the other agent tools improved (OR 0.38).
 Looking per tool overall (Table~\ref{tab:rq4tool}), Cursor (OR 0.20) and Codex (OR 0.24) improved, Claude Code moved in the same direction but was not statistically significant (OR 0.49), and Copilot did not change overall (OR 1.16).
 Devin had comparable PRs in only 1 repository.
@@ -218,4 +237,4 @@ Commit format rules were present in 24 repositories in both periods, while requi
 \finding{\textbf{Answer to RQ4.}
 We found no evidence that agents obeyed rules any better in 2026 than in 2025.
 The only clear improvement was in commit format, and the same improvement appeared in human PRs.
-For required tests we saw no overall improvement, and Copilot actually got worse.}
+For required tests we saw no overall improvement, and Copilot got worse when the rule text stayed the same, although this result is exploratory.}

@@ -3,18 +3,17 @@
 
 \subsection{Implications for Maintainers}
 
-Writing a rule down in a context file makes a difference.
-For simple formal rules, such as commit format, agents clearly follow them more often after the rule is added (RQ2).
-In contrast, agents often skip or violate rules that require additional work, such as tests or changelog entries, and reviewers rarely catch the mistake before merging the PR (RQ1 and RQ3).
-If a rule truly must be followed, it is better to enforce it in CI, for example using commitlint, changeset checks, or test requirements, rather than relying on a context file and hoping the agent will follow it consistently.
+Writing a rule down in a context file helps for simple formal rules such as commit format, which agents follow much more often once the rule is added (RQ2).
+Rules that require extra work, like adding tests or changelog entries, are still skipped frequently, and reviewers rarely catch the omissions before merge (RQ1 and RQ3).
+When strict enforcement matters, maintainers are better off enforcing such checks in CI (e.g., with commitlint, changeset checks, or test requirements) instead of relying on a context file alone.
 Rules that merely repeat what is already clear from the repository itself, such as the package manager, add little extra consistency because agents already follow them on their own.
 
 \subsection{Implications for Agent Tool Builders}
 
 Agents tend to skip the rules that require the most work.
-A simple self check before opening a PR, comparing the diff against the context file, would be a cheap way to catch many of these mistakes.
+A simple self-check before opening a PR, comparing the diff against the context file, would be a cheap way to catch many of these mistakes.
 Copilot got worse on required tests in P2 (RQ4), which deserves further investigation to confirm the cause.
-Context files also grew compared to the previous year (RQ4).
+Context files also grew between the periods, although only modestly (from a median of 265 to 325 lines, RQ4).
 Longer context files may dilute individual rules, which aligns with the findings of Gloaguen et al.~\cite{gloaguen2026evaluating}.
 
 \subsection{Implications for Researchers}
@@ -23,4 +22,4 @@ A raw compliance rate overstates actual obedience.
 Studies should compare PRs within the same repository and include a human control group.
 For example, the improvement in commit format in 2026 would have looked like better rule following by agents without comparing it to human PRs.
 Checkers based on file names need to be validated separately for each rule, and researchers should report the corrected rates.
-Finally, broader project trends, such as humans increasingly adopting conventional commits, can distort before and after comparisons.
+Finally, broader project trends, such as humans increasingly adopting conventional commits, can distort before-and-after comparisons.

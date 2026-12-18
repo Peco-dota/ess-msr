@@ -4,10 +4,10 @@
 Figure~\ref{fig:pipeline} shows the entire pipeline.
 Agent PRs from both periods (2025 and 2026) go through the same steps.
 We detect which agent was used and reconstruct the repository's context files from the day the PR was opened.
-Then we extract rules from those context files and use them to check for violations in the PR commits.
+Then we extract rules from those context files and use them to check each PR for violations.
 
 Our main unit of analysis is the agent PR.
-We look at its title, its commit messages, and its raw diff.
+We look at its title, its commit messages, and the list of files it changes.
 Any agent work done in commits outside of a PR is not included.
 
 \begin{figure}[t]
@@ -16,17 +16,20 @@ Any agent work done in commits outside of a PR is not included.
       box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, inner sep=3pt, text width=0.62\linewidth},
       src/.style={box, text width=0.36\linewidth, fill=black!5},
       arr/.style={-Stealth}, node distance=3.5mm]
-    \node[src] (p1) {P1: AIDev v4 agent PRs\\(until 2025-10-24)};
+    \node[src] (p1) {P1: AIDev v4 agent PRs\\(until 2025-10-24,\\tool label from AIDev)};
     \node[src, right=4mm of p1] (p2) {P2: 2026 PRs of core repos\\(GitHub GraphQL, Jan--Jun)};
-    \node[box, below=5mm of $(p1.south)!0.5!(p2.south)$] (det) {Agent detection (shared module)};
-    \node[box, below=of det] (ctx) {Context files at the PR date (GHAgentFiles)};
+    \node[box, text width=0.36\linewidth, below=of p2] (det) {Agent detection};
+    \coordinate (m0) at ($(p1.south)!0.5!(p2.south)$);
+    \coordinate (mid) at (m0 |- det.south);
+    \node[box, below=of mid] (ctx) {Context files at the PR date (GHAgentFiles)};
     \node[box, below=of ctx] (rule) {Rule detection (regex per rule type)};
     \node[box, below=of rule] (det2) {PR details: changed files, commits (GitHub GraphQL)};
     \node[box, below=of det2] (chk) {Checkers $\to$ (PR, rule, label)};
     \node[box, below=of chk] (rq) {RQ1--RQ4};
-    \draw[arr] (p1.south) -- (det.north -| p1.south);
-    \draw[arr] (p2.south) -- (det.north -| p2.south);
-    \foreach \a/\b in {det/ctx, ctx/rule, rule/det2, det2/chk, chk/rq} \draw[arr] (\a) -- (\b);
+    \draw[arr] (p1.south) -- (ctx.north -| p1.south);
+    \draw[arr] (p2) -- (det);
+    \draw[arr] (det.south) -- (ctx.north -| det.south);
+    \foreach \a/\b in {ctx/rule, rule/det2, det2/chk, chk/rq} \draw[arr] (\a) -- (\b);
   \end{tikzpicture}
   \caption{Overview of the data pipeline.}
   \label{fig:pipeline}
@@ -36,14 +39,17 @@ Any agent work done in commits outside of a PR is not included.
 \label{sec:data}
 
 Table~\ref{tab:data} summarizes both datasets.
-Period 1 (P1) comes from AIDev v4~\cite{li2026aidev}, a public dataset of agent PRs ending on October 24, 2025.
-Out of 71,677 agent PRs, only 23,058 were in repositories that had a context file (across 1,303 repositories).
+Period 1 (P1) comes from AIDev v4~\cite{li2026aidev}, using its curated subset of repositories with more than 100 stars (71,677 agent PRs out of the full 932K release), ending on October 24, 2025.
+Out of these 71,677 agent PRs, 23,058 were opened while the repository had at least one context file (across 1,303 repositories).
+Of those, 387 repositories stated at least one of our four rules at some point (7,336 PRs, of which 31 could no longer be fetched from GitHub because the PR or repository was deleted or had pull requests disabled).
+Restricting to fetchable PRs whose active context file stated at least one of our four rules when opened leaves 5,776 labeled PRs across 381 repositories.
 We collected Period 2 (P2) ourselves using the GitHub GraphQL API, covering PRs from January to June 2026.
 We focused on 50 core repositories, chosen because they had the most labeled PRs in P1.
 We stopped at June because the GHAgentFiles dataset ends its history on July 1, 2026 (and even earlier for some repositories).
-After applying these constraints, we collected 5,698 PRs from those 50 repositories.
-We also filtered out certain repositories that dominated the PR count so that the sample stays as general as possible.
-This left us with 3,998 PRs in 36 repositories that can be compared between P1 and P2.
+After applying these constraints, we collected 5,698 agent PRs from those 50 repositories.
+Of these, 5,241 PRs were opened while the repository's context files stated at least one of our four rules.
+So that a few large repositories do not dominate the sample, we randomly sampled at most 300 of these PRs per repository.
+This left us with 3,998 PRs in 36 repositories that can be compared between P1 and P2, because the other 14 repositories had no agent PRs under one of our rules.
 
 \begin{table}[t]
   \caption{Dataset overview.}
@@ -67,14 +73,15 @@ This left us with 3,998 PRs in 36 repositories that can be compared between P1 a
 
 For P2, we collect PRs using signals as close as possible to those in AIDev so that the two periods are comparable.
 Specifically, we look at the bot account that opened the PR (such as Copilot, Devin, or Jules), the footer inside the PR body (Claude Code, Codex, or Cursor), or branch prefixes (\texttt{copilot/}, \texttt{cursor/}, \texttt{claude/}, and \texttt{devin/}).
+We call each product (such as Copilot or Codex) an agent tool.
 We exclude review bots such as Cursor Bugbot and Devin Review.
 We also exclude PRs whose only signal is a bare branch prefix such as \texttt{codex/}.
 
-\subsection{Effective Rule Set}
+\subsection{Active Rules}
 
 For each PR, we take the latest version of the repository's context files from the GHAgentFiles dataset.
-To do this, we look through the recorded changes to each context file and drop symlink changes and renamed files, because they do not change agent behavior.
-We then keep the most recent version committed before the PR was opened.
+To do this, we look through the recorded changes to each context file and keep the most recent version committed before the PR was opened.
+We drop files that were deleted by then, the old paths of renamed files, and symlinks, which only point to another context file.
 
 \subsection{Rule Types and Rule Detection}
 
@@ -94,9 +101,9 @@ We also considered other rule types, including forbidden paths, forbidden depend
     \toprule
     Rule & Example & Applies when & Violated when \\
     \midrule
-    Commit format & ``Use Conventional Commits: \texttt{type(scope): description}'' & always (every PR has a title) & neither the title nor any commit matches \texttt{word(scope)!: text} \\
-    Required tests & ``Always add tests for new functionality'' & PR changes a source file and the rule sentence covers the PR kind & no test file changed \\
-    Changelog & ``Update \file{CHANGELOG.md} under Unreleased'' & as for tests & no changelog file (\file{CHANGELOG*}, \file{.changeset/}, \file{newsfragments/}, \ldots) changed \\
+    Commit format & ``Use Conventional Commits: \texttt{type(scope): description}'' & always (every PR has a title) & neither the title nor any commit matches \texttt{word(scope)!: text} (with \texttt{(scope)} and \texttt{!} optional) \\
+    Required tests & ``Always add tests for new functionality'' & PR changes a source file and the rule sentence covers the PR type & no test file changed \\
+    Changelog & ``Update \file{CHANGELOG.md} under Unreleased'' & PR changes a source file and the rule sentence covers the PR type & no changelog file (\file{CHANGELOG*}, \file{.changeset/}, \file{newsfragments/}, \ldots) changed \\
     Package manager & ``Use \texttt{pnpm add} instead of \texttt{npm install}'' & PR touches a lockfile of the same ecosystem & PR adds a new lockfile of another manager \\
     \bottomrule
   \end{tabular}
@@ -106,29 +113,33 @@ We also considered other rule types, including forbidden paths, forbidden depend
 
 We assign each (PR, rule) pair the label \texttt{complied}, \texttt{violated}, or \texttt{not\_applicable}.
 The \texttt{not\_applicable} label is used when an agent could neither violate nor comply with the rule, for example when a PR changes only documentation.
-For both periods (P1 and P2), we download the changed files and commit messages from the raw diff of each PR and run our checker script on them.
+For both periods (P1 and P2), we download the list of changed files and the commit messages of each PR (from the PR's net diff) and run our checker script on them.
 When a checker is not confident about its label, it assigns \texttt{not\_applicable} or \texttt{complied}, because we treat a missed violation as a smaller error than a false one.
-We infer the PR type (feature, fix, documentation, or other) from the commit message, so a rule like ``tests for new features'' does not apply to a bug fix.
+We infer the PR type (feature, fix, documentation, or other) from the PR title, so a rule like ``tests for new features'' does not apply to a bug fix.
 
 \subsection{Validation of Detection and Checkers}
 \label{sec:validation}
 
 We also verified both agent detection and the checkers (label assignment) on a stratified sample of data.
-For each rule and each period, we sampled 15 violated, 10 complied, and 10 not applicable rows.
-Each row was first labeled by two LLMs (Gemini Neon 4 and Claude Opus 5.5) as violated, complied, or not applicable.
-When the two models disagreed on a row, we separated those disagreements.
-They were then labeled by an independent Claude review agent as a baseline and carefully reviewed by a human.
-This validation was therefore assisted by AI rather than performed by independent human reviewers, which is why we also release the validation numbers.
+For each of commit format, changelog, and required tests in each period, we sampled up to 15 violated, 10 complied, and 10 not applicable rows (package manager was checked separately).
+Because commit format never produces a \texttt{not\_applicable} label, and P2 changelog had only 9 remaining violations (14 in total, minus 5 already used in round 1), the round-2 checker sample contained 184 rows in total.
+Each row was first labeled by two LLMs (Gemini Neon 4 as annotator A and Claude Opus 5.5 as annotator B) as violated, complied, or not applicable.
+We took the rows where the two models disagreed, together with a random sample of rows where they agreed.
+For these rows, a separate Claude agent first suggested a label, and then the author checked each PR and decided the final label.
+Because this validation was AI-assisted and not performed by independent human reviewers, we also release the validation numbers.
 We ran two validation rounds.
-The first round uncovered issues where our checkers treated release steps as rules, counted removed context files as valid, or mistook review bots for coding agents.
+The first round uncovered issues where our checkers treated release steps as rules, counted removed context files as valid, or mistook review bots for agents.
 We fixed these issues after the first round.
 The second round was run on a new sample to verify the updated checkers.
-On the checker sample, the two models agreed on 92\% of labels across 182 rows (Cohen's kappa was 0.88).
-On the detection sample, they agreed on 99\% of 130 rows (Cohen's kappa was 0.99), meaning we reliably identify which agent tool created a PR.
+On the checker sample, the two models agreed on 92\% of labels across 184 rows (Cohen's kappa was 0.88), and 2 rows were judged unclear and excluded from the precision denominators (1 in P1 changelog and 1 in P1 required tests, leaving 182 decided rows).
+On the detection sample (20 PRs per agent tool plus 30 labeled as human), they agreed on 99\% of 130 rows (Cohen's kappa was 0.99).
+Four detection rows were judged unclear (1 Cursor and 3 human).
+After review, all 99 decided PRs that our detection assigned to an agent tool were correct, while 8 of the 27 decided PRs it labeled as human showed traces of an agent.
 Table~\ref{tab:validation} reports the checker precision from the second round.
+The corrected P1 changelog rate (13\%) is below both of its A / B values, because on two disputed rows the author chose \texttt{complied}, a label that neither model gave.
 Commit format precision is 15 out of 15 in both periods.
 Required tests reached 36\% precision in P1 and 60\% in P2, mainly because the checker misses tests written inside source files and expects dedicated test files in the PR.
-For the package manager rule, all 23 violations were checked manually against the PR history.
+For the package manager rule, all 23 violations were checked manually against the PR history: 19 were correct, 3 were wrong, and 1 was unclear (precision 86\%).
 
 \begin{table}[t]
   \caption{Held-out validation (round 2). Precision of \emph{violated} with Wilson 95\% CI; corrected violation rate (program's rate in brackets) and its range when all disputes go to annotator A / B.}
@@ -154,7 +165,7 @@ For the package manager rule, all 23 violations were checked manually against th
 
 We calculate the violation rate by dividing the number of violated pairs by the sum of complied and violated pairs.
 We report this both across all PRs together and as an average per repository, so that a single repository with thousands of PRs does not outweigh the others.
-Changes within a repository are tested using the Wilcoxon signed-rank test over paired repository rates~\cite{wilcoxon1945} and conditional logistic regression grouped by repository~\cite{mcfadden1974}, which compares only PRs from the same repository.
+Changes within a repository are tested using the Wilcoxon signed-rank test over paired repository rates~\cite{wilcoxon1945} and conditional logistic regression grouped by repository (by repository and rule in RQ4)~\cite{mcfadden1974}, which compares only PRs from the same group.
 We report regression results as odds ratios (OR) with 95\% confidence intervals, where an OR below 1 means a lower chance of a violation.
-To check whether an entire project changed over time, we use a difference in differences comparison with human PRs~\cite{angrist2009}.
+To check whether an entire project changed over time, we use a difference-in-differences (DiD) comparison with human PRs~\cite{angrist2009}.
 For precision estimates, we report Wilson intervals~\cite{wilson1927}, and for agreement between annotators, we report Cohen's kappa~\cite{cohen1960}.

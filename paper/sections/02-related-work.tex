@@ -3,17 +3,17 @@
 
 \subsection{Agent Context Files}
 
-Context files are standard Markdown files placed inside a repository or folder that an agent loads at the beginning of its work.
+Context files are text files, mostly in Markdown, placed inside a repository or folder that an agent loads at the beginning of its work.
 Each agent uses its own name for this file.
-For example, Claude Code uses \file{CLAUDE.md}, Codex uses \file{AGENTS.md}, Copilot uses \path{.github/copilot-instructions.md} (and can also use \file{AGENTS.md}), and Cursor uses \file{.cursorrules} or \path{.cursor/rules}.
+For example, Claude Code uses \file{CLAUDE.md}~\cite{claudecode2026memory}, Codex uses \file{AGENTS.md}~\cite{codex2026agentsmd}, Copilot uses \path{.github/copilot-instructions.md} and can also use \file{AGENTS.md}~\cite{copilot2026instructions}, and Cursor uses rule files in \path{.cursor/rules} or the older \file{.cursorrules}~\cite{cursor2026rules}.
 
 \subsection{AI Coding Agents in the Wild}
 
-Li et al.~\cite{li2025aiteammates,li2026aidev} introduced the term SE 3.0 and the AIDev dataset.
+Li et al.~\cite{li2025aiteammates,li2026aidev} used the term SE 3.0~\cite{hassan2024se3} and introduced the AIDev dataset.
 They found that agent PRs are accepted less often on average than human PRs, even though they are structurally simpler.
 AIDev was also used in the MSR 2026 Mining Challenge, for example to study tests in agent PRs~\cite{haque2026tests} and the libraries that agents use~\cite{twist2026libraries}.
 Earlier research focused on bots in open source projects~\cite{wessel2018bots}.
-Compared to these studies, we do not ask only whether a PR gets merged, but rather whether the agent actually follows the written rules of the project.
+While these studies look mainly at merge outcomes, testing, or dependencies, we examine whether agents follow the project's written rules.
 
 \subsection{Studies of Context Files}
 
@@ -22,8 +22,8 @@ Chatlatanagulchai et al.~\cite{chatlatanagulchai2025agentreadmes} analyzed 2,303
 GHAgentFiles~\cite{cardoen2026ghagentfiles} provides a dataset with the full history of such context files, which we use to recover and check rules.
 Gloaguen et al.~\cite{gloaguen2026evaluating} found in their benchmark that context files do not improve an agent's task success rate and in fact use 20\% more tokens, although agents still follow the rules most of the time.
 Lulla et al.~\cite{lulla2026agentsmd} studied 10 repositories and 124 PRs and showed that agents with \file{AGENTS.md} had shorter runs (around 28.6\% shorter) and used fewer output tokens.
-Arabat and Sayagh~\cite{arabat2026instruction} analyzed 48,944 agent PRs from 2,449 repositories to test whether having an instruction file correlates with the PR merge rate.
-The gap we found is that none of these studies measure whether agents actually follow those rules in real PRs, or whether writing a rule down actually makes a difference.
+Arabat and Sayagh~\cite{arabat2026instruction} analyzed 48,944 agent PRs from 2,449 repositories to test whether having a context file correlates with the PR merge rate.
+None of these studies, however, measure whether agents follow those rules in real PRs, or whether writing a rule down makes a difference.
 
 \subsection{Instruction Following of LLMs}
 

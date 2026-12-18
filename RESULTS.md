@@ -432,7 +432,7 @@ Porovnávame v rámci repo: pár (pravidlo, repo) musí mať aspoň 3 labelovan�
 | changelog | 1 | 82 % → 34 % (azure-sdk-for-java) | 1 / 0 / 0 | 0.12 (0.03–0.42) | 0.001 |
 | všetky pravidlá | 32 | | | 0.41 (0.32–0.51) | < 0.001 |
 
-Cez všetky pravidlá spolu porušujú agenti v 2026 menej (OR 0.41). **Je to však celé formát názvu**, ktorý tvorí tri štvrtiny párov. Bez neho je OR 0.93 (0.69–1.25, p = 0.62), s nástrojom ako kontrolou 1.33 (0.94–1.88). S formátom názvu posunie kontrola nástroja OR z 0.41 na 0.62 (0.48–0.81): časť poklesu je iný mix nástrojov (Claude Code zo 151 na 4 233 labelovaných PR v týchto repo).
+Cez všetky pravidlá spolu porušujú agenti v 2026 menej (OR 0.41). **Je to však celé formát názvu**, ktorý tvorí tri štvrtiny párov. Bez neho je OR 0.93 (0.69–1.25, p = 0.62), s nástrojom ako kontrolou 1.33 (0.94–1.88). S formátom názvu posunie kontrola nástroja OR z 0.41 na 0.62 (0.48–0.81): časť poklesu je iný mix nástrojov (Claude Code zo 118 na 2 636 labelovaných PR v týchto repo; zo 151 na 4 233 párov (PR, pravidlo)).
 
 **Commit format** sa zlepšil najviac, v 20 z 22 repo. Lenže ľudia v tých istých repo tiež: nekonvenčné tituly 20 % → 3 %, agenti 28 % → 7 %. DiD interakcia 1.48 (0.64–3.43, p = 0.36). Zlepšenie je teda aspoň čiastočne trend celého projektu, nie lepšie čítanie pravidla. Opiera sa to však len o 50 ľudských P1 PR v 8 repo. Asi 8 z 27 „ľudských“ P2 PR má commity spoluautorované AI, ale zlepšenie ľudí to nevysvetlí: aj keby všetky mali dokonalý názov, ostatní ľudia by formát porušili najviac v asi 4 % PR (3 % / 0.7), stále ďaleko pod 20 % z 2025.
 

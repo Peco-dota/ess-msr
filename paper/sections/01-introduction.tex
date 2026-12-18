@@ -1,11 +1,9 @@
 \section{Introduction}
 \label{sec:intro}
 
-AI coding agents such as GitHub Copilot, OpenAI Codex, Claude Code, Cursor, and Devin are no longer just tools for writing and suggesting code.
-They can now handle many more steps on their own.
-Given a task, an agent can generate working code and even open a pull request (PR).
-The AIDev dataset captures this activity, with more than 932K agentic PRs from 116K repositories up to August 2025~\cite{li2025aiteammates,li2026aidev}.
-According to a GitHub report, by September 2026 more than 40\% of PRs on GitHub began as an initial draft from an AI agent~\cite{github2026octoverse}.
+Modern AI coding agents, including GitHub Copilot, OpenAI Codex, Claude Code, Cursor, Devin, and Google Jules, now handle much of the contribution workflow autonomously: given a task, an agent can write working code and open a pull request (PR).
+The AIDev dataset captures this activity, with more than 932K agent PRs from 116K repositories~\cite{li2026aidev}.
+According to a GitHub report, by September 2026 more than 40\% of PRs on GitHub began as an initial draft from an AI coding agent~\cite{github2026octoverse}.
 
 To guide these agents toward better results, repository maintainers use context files such as \file{AGENTS.md}, \file{CLAUDE.md}, \path{.github/copilot-instructions.md}, and \file{.cursorrules}, where they write down expected behavior and project rules.
 For example, the GHAgentFiles dataset contains over 142K histories of such files from more than 27K repositories~\cite{cardoen2026ghagentfiles}.
@@ -13,7 +11,7 @@ Typical examples of these rules include ``Use Conventional Commits for PR titles
 
 Prior work already tells us what these context files contain~\cite{chatlatanagulchai2025agentreadmes}, whether they help on benchmarks~\cite{gloaguen2026evaluating}, and whether they make agents faster~\cite{lulla2026agentsmd}.
 However, we still do not know whether agents actually follow the rules specified in these files when opening real PRs.
-A raw compliance rate is not enough to answer this, because if 90\% of PRs in a project use \texttt{pnpm}, an agent may simply copy the existing lockfile it sees in the repository rather than following the rule.
+A raw compliance rate cannot answer this on its own: if 90\% of PRs in a project use \texttt{pnpm}, an agent may just match the existing lockfile without following the written rule.
 For this reason, we need to separate behavior caused by the rule from coincidental behavior that already matches the repository.
 In addition, because AI coding agents change quickly, findings based on 2025 data may no longer hold in 2026.
 
@@ -26,7 +24,7 @@ Finally, to test whether a rule itself changes agent behavior, we compare PRs in
 
 Based on the above, we formulate the following research questions:
 \begin{description}
-  \item[\rqref{1} (Prevalence)] How often do agent PRs violate checkable rules stated in the repository's agent context files?
+  \item[\rqref{1} (Prevalence)] How often do agent PRs violate checkable rules stated in the repository's context files?
   \item[\rqref{2} (Obedience)] Does adding a rule to the context file make agents comply with it more often?
   \item[\rqref{3} (Consequences)] What happens to PRs that violate a rule: are they rejected, fixed, or merged as is?
   \item[\rqref{4} (Evolution)] Did rule compliance change between 2025 and 2026, overall and per agent tool?
@@ -34,10 +32,10 @@ Based on the above, we formulate the following research questions:
 
 Our main findings are as follows:
 \begin{itemize}
-  \item Agents tend to obey simple formal rules, whereas rules requiring extra work, such as writing tests, are ignored more often (roughly 13 to 24\% of the time).
-  \item Writing down a rule helps. Agents follow commit format and test rules more often once they are added to a context file.
+  \item Agents tend to obey simple formal rules, whereas rules requiring extra work, such as writing tests, are ignored more often (roughly 13 to 23\% of the time).
+  \item Agents follow commit format rules more often once they are added to a context file, and likely test rules as well.
   \item Rule violations are rarely caught or fixed by humans. Most violating PRs are either rejected or merged without being fixed.
-  \item We found no evidence that newer versions of agents followed rules any better in 2026 than in 2025.
+  \item We found no evidence that agents followed rules any better in 2026 than in 2025.
 \end{itemize}
 
 Our main contributions are:

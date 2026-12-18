@@ -11,13 +11,13 @@
 
 \begin{document}
 
-\title{Do AI Coding Agents Obey AGENTS.md?}
+\title{Do AI Coding Agents Obey Their Context Files?}
 \subtitle{Rule Compliance of Agent Pull Requests in 2025 and 2026}
 
 \author{Marek Meščan}
 \affiliation{%
-  \institution{Technical University of Kosice}
-  \city{Kosice}
+  \institution{Technical University of Košice}
+  \city{Košice}
   \country{Slovakia}}
 \email{marek.mescan@student.tuke.sk}
 
@@ -27,14 +27,13 @@ In September 2026, more than 40\% of PRs on GitHub started with an agent's first
 Agents are expected to follow the rules of the repository they work in, and maintainers write these rules in context files such as \file{AGENTS.md} or \file{CLAUDE.md}.
 Whether agents actually follow these written rules in real PRs is still unknown, and a raw compliance rate cannot show whether an agent obeyed a rule or simply copied what the repository already does.
 We study four checkable rule types, specifically commit format, required tests, changelog entries, and package manager.
-We use 23,058 agent PRs from the AIDev dataset (2025) and 3,998 agent PRs we collected ourselves from 36 repositories (January to June 2026).
+We analyze 5,776 labeled agent PRs from 381 repositories in the AIDev dataset (2025, out of 23,058 with a context file) and 3,998 labeled agent PRs we collected ourselves from 36 repositories (January to June 2026, out of 5,698).
 For each PR, we use GHAgentFiles to find what the context files specified on the day the PR was opened, and we check whether the PR followed those rules.
 To see whether a rule changes how agents behave, we compare PRs in the same repository before and after the rule was added, and also compare them with PRs written by humans.
 We find that agents mostly obey formal rules, but are less consistent with rules requiring extra work, such as tests and changelog entries.
 Writing a rule down helps for some rule types (commit format and likely tests), but not for others (package manager).
-We also check whether humans catch these violations.
-They rarely do.
-Humans fix at most 7\% of violations, and most of the remaining PRs are either rejected or merged without a fix.
+We also check whether humans catch these violations, and find that they fix at most 7\% of them.
+Most of the remaining PRs are either rejected or merged without a fix.
 Finally, we compare 2025 and 2026 agent PRs in the same repositories and find no evidence that agents improved at following rules, since the only clear improvement also appeared in human PRs.
 Our findings suggest that context files help agents with simple rules, but maintainers who need tests or changelog entries should enforce them in CI.
 \end{abstract}

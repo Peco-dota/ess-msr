@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 COLS = ["id", "html_url", "repo", "agent", "title", "state", "created_at", "merged_at",
         "rules", "label", "context_hashes", "changed_files", "added_files", "commit_messages"]
 
-README = """Data for "Do AI Coding Agents Obey AGENTS.md?" (code: https://github.com/Peco-dota/ess-msr, tag paper-v1)
+README = """Data for "Do AI Coding Agents Obey Their Context Files?" (code: https://github.com/Peco-dota/ess-msr, tag paper-v1)
 
 p1_pr_rule.csv, p2_pr_rule.csv
   One row per (agent PR, rule type). P1 = AIDev v4 PRs (created up to 2025-10-24), P2 = our 2026 sample of the core repos.
